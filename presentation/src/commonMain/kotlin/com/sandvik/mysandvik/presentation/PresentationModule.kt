@@ -6,6 +6,12 @@ import com.sandvik.mysandvik.domain.account.SelectAccountUseCase
 import com.sandvik.mysandvik.domain.auth.EnableBiometricSignInUseCase
 import com.sandvik.mysandvik.domain.auth.SignInUseCase
 import com.sandvik.mysandvik.domain.auth.SignOutUseCase
+import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
+import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
+import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
+import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
+import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
+import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
 import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
@@ -16,6 +22,7 @@ import com.sandvik.mysandvik.domain.notifications.PublishNotificationUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductCategoriesUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductsUseCase
+import com.sandvik.mysandvik.presentation.cart.CartViewModel
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
 import com.sandvik.mysandvik.presentation.shop.ShopViewModel
 import com.sandvik.mysandvik.presentation.notifications.NotificationsViewModel
@@ -42,6 +49,13 @@ val presentationModule = module {
     factoryOf(::GetProductCategoriesUseCase)
     factoryOf(::GetProductsUseCase)
     factoryOf(::GetProductUseCase)
+    factoryOf(::ObserveCartUseCase)
+    factoryOf(::AddToCartUseCase)
+    factoryOf(::ChangeCartQuantityUseCase)
+    factoryOf(::RemoveFromCartUseCase)
+    factoryOf(::PlaceOrderUseCase)
+    factoryOf(::SubmitQuoteRequestUseCase)
+    viewModelOf(::CartViewModel)
     viewModelOf(::ShellViewModel)
     viewModelOf(::ShopViewModel)
     viewModelOf(::NotificationsViewModel)

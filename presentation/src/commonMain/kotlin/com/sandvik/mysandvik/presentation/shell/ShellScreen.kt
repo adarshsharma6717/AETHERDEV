@@ -16,6 +16,7 @@ import com.sandvik.mysandvik.designsystem.components.TabBarItem
 import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
 import com.sandvik.mysandvik.domain.language.Language
+import com.sandvik.mysandvik.presentation.cart.CartScreen
 import com.sandvik.mysandvik.presentation.home.HomeScreen
 import com.sandvik.mysandvik.presentation.home.HomeSheets
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
@@ -49,7 +50,7 @@ fun ShellScreen(
                         homeViewModel::onEvent,
                         onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
                     )
-                    AppTab.Shop -> ShopScreen()
+                    AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) })
                     else -> BasicText(
                         text = state.selectedTab.toTabBarItem(state.language).label,
                         style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),
@@ -65,6 +66,9 @@ fun ShellScreen(
         HomeSheets(homeState, homeViewModel::onEvent)
         if (state.notificationsOpen) {
             NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
+        }
+        if (state.cartOpen) {
+            CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
         }
     }
 }

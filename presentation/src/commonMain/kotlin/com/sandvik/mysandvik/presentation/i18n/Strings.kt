@@ -114,6 +114,54 @@ enum class Str(vararg translations: String) {
         "Add to cart", "Ajouter au panier", "Lisää ostoskoriin", "В корзину", "Legg i handlekurv",
         "In den Warenkorb", "Lägg i varukorg", "Adicionar ao carrinho", "加入购物车", "Dodaj do koszyka",
     ),
+    CartTitle(
+        "Cart", "Panier", "Ostoskori", "Корзина", "Handlekurv",
+        "Warenkorb", "Varukorg", "Carrinho", "购物车", "Koszyk",
+    ),
+    CartEmpty(
+        "Your cart is empty", "Votre panier est vide", "Ostoskorisi on tyhjä", "Корзина пуста", "Handlekurven er tom",
+        "Ihr Warenkorb ist leer", "Din varukorg är tom", "O seu carrinho está vazio", "购物车是空的", "Twój koszyk jest pusty",
+    ),
+    ReviewOrder(
+        "Review order", "Vérifier la commande", "Tarkista tilaus", "Проверить заказ", "Se over bestillingen",
+        "Bestellung prüfen", "Granska beställningen", "Rever encomenda", "查看订单", "Przejrzyj zamówienie",
+    ),
+    OrderTotal(
+        "Total", "Total", "Yhteensä", "Итого", "Totalt",
+        "Gesamt", "Totalt", "Total", "合计", "Razem",
+    ),
+    PlaceOrder(
+        "Place order", "Passer la commande", "Tee tilaus", "Оформить заказ", "Legg inn bestilling",
+        "Bestellung aufgeben", "Lägg beställning", "Fazer encomenda", "提交订单", "Złóż zamówienie",
+    ),
+    RequestQuote(
+        "Request a quote", "Demander un devis", "Pyydä tarjous", "Запросить предложение", "Be om tilbud",
+        "Angebot anfordern", "Begär offert", "Pedir orçamento", "申请报价", "Poproś o wycenę",
+    ),
+    OrderPlacedTitle(
+        "Order placed", "Commande passée", "Tilaus tehty", "Заказ оформлен", "Bestilling lagt inn",
+        "Bestellung aufgegeben", "Beställning lagd", "Encomenda feita", "订单已提交", "Zamówienie złożone",
+    ),
+    OrderPlacedMessage(
+        "Your order {0} has been received.", "Votre commande {0} a bien été reçue.", "Tilauksesi {0} on vastaanotettu.", "Ваш заказ {0} принят.", "Bestillingen din {0} er mottatt.",
+        "Ihre Bestellung {0} ist eingegangen.", "Din beställning {0} har mottagits.", "A sua encomenda {0} foi recebida.", "您的订单 {0} 已收到。", "Twoje zamówienie {0} zostało przyjęte.",
+    ),
+    QuoteSubmittedTitle(
+        "Quote requested", "Devis demandé", "Tarjous pyydetty", "Запрос отправлен", "Tilbud forespurt",
+        "Angebot angefordert", "Offert begärd", "Orçamento pedido", "已申请报价", "Wycena zamówiona",
+    ),
+    QuoteSubmittedMessage(
+        "Your quote request {0} has been submitted.", "Votre demande de devis {0} a été envoyée.", "Tarjouspyyntösi {0} on lähetetty.", "Ваш запрос {0} отправлен.", "Tilbudsforespørselen {0} er sendt.",
+        "Ihre Angebotsanfrage {0} wurde gesendet.", "Din offertförfrågan {0} har skickats.", "O seu pedido de orçamento {0} foi enviado.", "您的报价申请 {0} 已提交。", "Twoja prośba o wycenę {0} została wysłana.",
+    ),
+    BackToShop(
+        "Back to shop", "Retour à la boutique", "Takaisin kauppaan", "Назад в магазин", "Tilbake til butikken",
+        "Zurück zum Shop", "Tillbaka till butiken", "Voltar à loja", "返回商店", "Wróć do sklepu",
+    ),
+    OrderSummary(
+        "Order summary", "Récapitulatif", "Yhteenveto", "Сводка заказа", "Oppsummering",
+        "Bestellübersicht", "Sammanfattning", "Resumo da encomenda", "订单摘要", "Podsumowanie zamówienia",
+    ),
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",

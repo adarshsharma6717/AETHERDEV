@@ -1,0 +1,100 @@
+package com.sandvik.mysandvik.presentation.cart
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sandvik.mysandvik.domain.cart.Cart
+import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
+import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
+import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
+import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
+import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
+import com.sandvik.mysandvik.domain.language.Language
+import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** C1 Cart, C2 order review, C3 order confirmation, C4 quote request confirmation. */
+enum class CartStep { Cart, Review, OrderConfirmed, QuoteConfirmed }
+
+data class CartState(
+    val step: CartStep = CartStep.Cart,
+    val cart: Cart = Cart(accountId = ""),
+    val isSubmitting: Boolean = false,
+    val confirmationReference: String? = null,
+    val language: Language = Language.English,
+)
+
+sealed interface CartEvent {
+    data class Increase(val productId: String) : CartEvent
+    data class Decrease(val productId: String) : CartEvent
+    data class Remove(val productId: String) : CartEvent
+    data object Review : CartEvent
+    data object BackToCart : CartEvent
+    data object PlaceOrder : CartEvent
+    data object RequestQuote : CartEvent
+    data object Done : CartEvent
+}
+
+class CartViewModel(
+    observeCart: ObserveCartUseCase,
+    private val changeQuantity: ChangeCartQuantityUseCase,
+    private val removeFromCart: RemoveFromCartUseCase,
+    private val placeOrder: PlaceOrderUseCase,
+    private val submitQuoteRequest: SubmitQuoteRequestUseCase,
+    observeLanguage: ObserveLanguageUseCase,
+) : ViewModel() {
+    private val _state = MutableStateFlow(CartState(language = observeLanguage().value))
+    val state: StateFlow<CartState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            observeCart().collect { cart ->
+                _state.update {
+                    // An empty Cart has nothing to review, unless a confirmation is being shown.
+                    val step = if (cart.isEmpty && it.step == CartStep.Review && !it.isSubmitting) CartStep.Cart else it.step
+                    it.copy(cart = cart, step = step)
+                }
+            }
+        }
+        viewModelScope.launch {
+            observeLanguage().collect { language -> _state.update { it.copy(language = language) } }
+        }
+    }
+
+    fun onEvent(event: CartEvent) {
+        when (event) {
+            is CartEvent.Increase -> adjustQuantity(event.productId, +1)
+            is CartEvent.Decrease -> adjustQuantity(event.productId, -1)
+            is CartEvent.Remove -> viewModelScope.launch { removeFromCart(event.productId) }
+            CartEvent.Review -> _state.update {
+                if (it.step == CartStep.Cart && !it.cart.isEmpty) it.copy(step = CartStep.Review) else it
+            }
+            CartEvent.BackToCart -> _state.update {
+                if (it.step == CartStep.Review && !it.isSubmitting) it.copy(step = CartStep.Cart) else it
+            }
+            CartEvent.PlaceOrder -> submit(CartStep.OrderConfirmed) { placeOrder()?.reference }
+            CartEvent.RequestQuote -> submit(CartStep.QuoteConfirmed) { submitQuoteRequest()?.reference }
+            CartEvent.Done -> _state.update { it.copy(step = CartStep.Cart, confirmationReference = null) }
+        }
+    }
+
+    private fun adjustQuantity(productId: String, delta: Int) {
+        viewModelScope.launch { changeQuantity(productId, delta) }
+    }
+
+    private fun submit(confirmedStep: CartStep, action: suspend () -> String?) {
+        val current = _state.value
+        if (current.step != CartStep.Review || current.isSubmitting) return
+        _state.update { it.copy(isSubmitting = true) }
+        viewModelScope.launch {
+            val reference = action()
+            _state.update {
+                if (reference == null) it.copy(isSubmitting = false, step = CartStep.Cart)
+                else it.copy(isSubmitting = false, step = confirmedStep, confirmationReference = reference)
+            }
+        }
+    }
+}

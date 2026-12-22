@@ -35,35 +35,35 @@ import com.sandvik.mysandvik.presentation.i18n.text
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ShopScreen(viewModel: ShopViewModel = koinViewModel()) {
+fun ShopScreen(onOpenCart: () -> Unit, viewModel: ShopViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
-    ShopContent(state, viewModel::onEvent)
+    ShopContent(state, viewModel::onEvent, onOpenCart)
 }
 
 @Composable
-fun ShopContent(state: ShopState, onEvent: (ShopEvent) -> Unit) {
+fun ShopContent(state: ShopState, onEvent: (ShopEvent) -> Unit, onOpenCart: () -> Unit) {
     val colors = SandvikTheme.colors
     val language = state.language
     Column(Modifier.fillMaxSize().background(colors.background)) {
         when (state.step) {
             ShopScreenStep.Categories -> {
-                ScreenHeader(language.text(Str.TabShop), onBack = null)
+                ScreenHeader(language.text(Str.TabShop), onBack = null, cartItemCount = state.cartItemCount, onOpenCart = onOpenCart)
                 Categories(state.categories, language) { onEvent(ShopEvent.OpenCategory(it)) }
             }
             ShopScreenStep.Products -> {
-                ScreenHeader(state.openCategory?.name.orEmpty(), onBack = { onEvent(ShopEvent.Back) })
+                ScreenHeader(state.openCategory?.name.orEmpty(), onBack = { onEvent(ShopEvent.Back) }, cartItemCount = state.cartItemCount, onOpenCart = onOpenCart)
                 ProductList(state.products) { onEvent(ShopEvent.OpenProduct(it)) }
             }
             ShopScreenStep.Detail -> {
-                ScreenHeader(state.openCategory?.name.orEmpty(), onBack = { onEvent(ShopEvent.Back) })
-                state.product?.let { ProductDetail(it, language) }
+                ScreenHeader(state.openCategory?.name.orEmpty(), onBack = { onEvent(ShopEvent.Back) }, cartItemCount = state.cartItemCount, onOpenCart = onOpenCart)
+                state.product?.let { ProductDetail(it, language) { onEvent(ShopEvent.AddToCart) } }
             }
         }
     }
 }
 
 @Composable
-private fun ScreenHeader(title: String, onBack: (() -> Unit)?) {
+private fun ScreenHeader(title: String, onBack: (() -> Unit)?, cartItemCount: Int, onOpenCart: () -> Unit) {
     val colors = SandvikTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 58.dp, bottom = 12.dp),
@@ -76,7 +76,19 @@ private fun ScreenHeader(title: String, onBack: (() -> Unit)?) {
                 contentAlignment = Alignment.Center,
             ) { SandvikIconImage(SandvikIcon.ChevronLeft, colors.black, size = 22.dp) }
         }
-        BasicText(title, style = SandvikTheme.typography.title.copy(color = colors.black))
+        BasicText(title, style = SandvikTheme.typography.title.copy(color = colors.black), modifier = Modifier.weight(1f))
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(colors.white).clickable(onClick = onOpenCart),
+            contentAlignment = Alignment.Center,
+        ) {
+            SandvikIconImage(SandvikIcon.Cart, colors.black, size = 22.dp)
+            if (cartItemCount > 0) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(18.dp).background(colors.sand, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { BasicText(cartItemCount.toString(), style = SandvikTheme.typography.footnoteStrong.copy(color = colors.white)) }
+            }
+        }
     }
 }
 
@@ -152,7 +164,7 @@ private fun ProductList(products: List<Product>, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun ProductDetail(product: Product, language: Language) {
+private fun ProductDetail(product: Product, language: Language, onAddToCart: () -> Unit) {
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     Column(
@@ -184,6 +196,6 @@ private fun ProductDetail(product: Product, language: Language) {
                 }
             }
         }
-        SandvikButton(language.text(Str.AddToCart), onClick = {}, modifier = Modifier.fillMaxWidth(), style = ButtonStyle.Primary)
+        SandvikButton(language.text(Str.AddToCart), onClick = onAddToCart, modifier = Modifier.fillMaxWidth(), style = ButtonStyle.Primary)
     }
 }

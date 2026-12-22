@@ -1,12 +1,7 @@
 package com.sandvik.mysandvik.presentation.shop
 
-import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
-import com.sandvik.mysandvik.data.mock.shop.InMemoryShopRepository
 import com.sandvik.mysandvik.domain.language.Language
-import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
-import com.sandvik.mysandvik.domain.shop.GetProductCategoriesUseCase
-import com.sandvik.mysandvik.domain.shop.GetProductUseCase
-import com.sandvik.mysandvik.domain.shop.GetProductsUseCase
+import com.sandvik.mysandvik.presentation.cart.CartWorld
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,17 +18,9 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShopViewModelTest {
-    private val languages = InMemoryLanguageRepository()
+    private val world = CartWorld()
 
-    private fun shopViewModel(): ShopViewModel {
-        val shop = InMemoryShopRepository()
-        return ShopViewModel(
-            getCategories = GetProductCategoriesUseCase(shop),
-            getProducts = GetProductsUseCase(shop),
-            getProduct = GetProductUseCase(shop),
-            observeLanguage = ObserveLanguageUseCase(languages),
-        )
-    }
+    private fun shopViewModel(): ShopViewModel = world.shopViewModel()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -136,7 +123,7 @@ class ShopViewModelTest {
     @Test
     fun followsTheSelectedLanguage() = runTest {
         val viewModel = shopViewModel()
-        languages.select(Language.Swedish)
+        world.languages.select(Language.Swedish)
         advanceUntilIdle()
 
         assertEquals(Language.Swedish, viewModel.state.value.language)

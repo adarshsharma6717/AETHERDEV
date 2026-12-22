@@ -2,6 +2,8 @@ package com.sandvik.mysandvik.presentation.shop
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
+import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductCategoriesUseCase
@@ -26,12 +28,14 @@ data class ShopState(
     val products: List<Product> = emptyList(),
     val product: Product? = null,
     val isLoading: Boolean = true,
+    val cartItemCount: Int = 0,
     val language: Language = Language.English,
 )
 
 sealed interface ShopEvent {
     data class OpenCategory(val id: String) : ShopEvent
     data class OpenProduct(val id: String) : ShopEvent
+    data object AddToCart : ShopEvent
     data object Back : ShopEvent
 }
 
@@ -39,6 +43,8 @@ class ShopViewModel(
     private val getCategories: GetProductCategoriesUseCase,
     private val getProducts: GetProductsUseCase,
     private val getProduct: GetProductUseCase,
+    private val addToCart: AddToCartUseCase,
+    observeCart: ObserveCartUseCase,
     observeLanguage: ObserveLanguageUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ShopState(language = observeLanguage().value))
@@ -51,6 +57,9 @@ class ShopViewModel(
             _state.update { it.copy(categories = categories, isLoading = false) }
         }
         viewModelScope.launch {
+            observeCart().collect { cart -> _state.update { it.copy(cartItemCount = cart.itemCount) } }
+        }
+        viewModelScope.launch {
             observeLanguage().collect { language -> _state.update { it.copy(language = language) } }
         }
     }
@@ -59,6 +68,7 @@ class ShopViewModel(
         when (event) {
             is ShopEvent.OpenCategory -> openCategory(event.id)
             is ShopEvent.OpenProduct -> openProduct(event.id)
+            ShopEvent.AddToCart -> _state.value.product?.let { product -> viewModelScope.launch { addToCart(product) } }
             ShopEvent.Back -> back()
         }
     }
