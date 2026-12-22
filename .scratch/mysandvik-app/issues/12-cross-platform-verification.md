@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] All 8 flows run on Android emulator, iOS simulator (with `DEVELOPER_DIR` set to Xcode) and macOS Desktop
+- [ ] All 8 flows run on Android emulator (done), iOS simulator (launch only) and macOS Desktop (not walked)
 - [ ] Every screen is compared against its Figma frame and visible discrepancies are fixed
 - [x] `BarcodeScanner` and `LocationProvider` interfaces and fakes exist and are bound through Koin
 - [x] The full ViewModel test suite passes
 - [x] Swapping the mock for another data source requires only a Koin binding change, with no `:domain` or `:presentation` changes
 
-**Caveats:** Not done here: running the 8 flows on Android emulator, iOS simulator and Desktop, and the Figma frame comparison. Both need an interactive device/Figma session (Figma was unreadable in earlier tickets). All three targets compile and the desktop and Android unit suites pass. Swapping the data source was checked by inspection: `:domain` and `:presentation` depend only on the interfaces, and `mockDataModule` is the single place that binds the fakes.
+**Caveats:** Verified on the Android emulator (API 37) by walking sign-in, Home, search, shop, fleet, manuals, IPC, notifications, language sheet, cart, offline mode with a queued order that flushed on reconnect, and sign-out. That found and fixed: Android crashing on SVG resources (icons are now Android vector XML), a dead Home cart button, search not autofocusing, duplicate parts in search, Android Back exiting the app from overlays, the offline banner hiding under overlays and doubling the top gap (it now overlays every screen), the Home cart badge using seed data (it now follows the real cart), and Quote Requests submitting offline (they are refused offline, the Cart is kept and a hint replaces the button, rather than queued). The iOS app builds, installs and launches in the simulator, but only the welcome screen was checked because `simctl` cannot tap. Desktop compiles and its tests pass, but the app window was not walked. The Figma comparison was not done (Figma was unreadable in earlier tickets).
