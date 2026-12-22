@@ -1,17 +1,22 @@
 package com.sandvik.mysandvik.presentation.fleet
 
 import com.sandvik.mysandvik.data.mock.account.InMemoryAccountRepository
+import com.sandvik.mysandvik.data.mock.cart.InMemoryCartRepository
 import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
+import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
+import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualsUseCase
+import com.sandvik.mysandvik.domain.fleet.GetPartsUseCase
 import com.sandvik.mysandvik.domain.fleet.MachineStatus
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -27,6 +32,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class FleetViewModelTest {
     private val accounts = InMemoryAccountRepository()
+    private val carts = InMemoryCartRepository()
 
     private fun fleetViewModel(): FleetViewModel {
         val fleet = InMemoryFleetRepository()
@@ -36,6 +42,8 @@ class FleetViewModelTest {
             getMachine = GetMachineUseCase(accounts, fleet),
             getManuals = GetManualsUseCase(accounts, fleet),
             getManualContent = GetManualContentUseCase(accounts, fleet),
+            getParts = GetPartsUseCase(accounts, fleet),
+            addPartToCart = AddPartToCartUseCase(accounts, carts),
             observeLanguage = ObserveLanguageUseCase(InMemoryLanguageRepository()),
         )
     }
@@ -187,5 +195,120 @@ class FleetViewModelTest {
 
         assertEquals(listOf("m1", "m2", "m3"), viewModel.state.value.machines.map { it.id })
         assertEquals(false, viewModel.state.value.machinesLoading)
+    }
+
+    private suspend fun kotlinx.coroutines.test.TestScope.openIpc(viewModel: FleetViewModel, machineId: String = "m1") {
+        viewModel.onEvent(FleetEvent.OpenMachine(machineId))
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenIpc)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun theIpcListsThePartsOfTheOpenMachine() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        openIpc(viewModel)
+
+        val state = viewModel.state.value
+        assertEquals(FleetStep.Ipc, state.step)
+        assertEquals(listOf(3, 7, 10, 13, 15), state.parts.map { it.hotspotNumber })
+        assertNull(state.selectedPart)
+    }
+
+    @Test
+    fun selectingAHotspotShowsThatPartsDetailsAndTappingAgainClearsIt() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+
+        viewModel.onEvent(FleetEvent.SelectPart("m1-10"))
+        assertEquals("55081177", viewModel.state.value.selectedPart?.partNumber)
+
+        viewModel.onEvent(FleetEvent.SelectPart("m1-13"))
+        assertEquals(13, viewModel.state.value.selectedPart?.hotspotNumber)
+
+        viewModel.onEvent(FleetEvent.SelectPart("m1-13"))
+        assertNull(viewModel.state.value.selectedPart)
+    }
+
+    @Test
+    fun addingTheSelectedPartPutsItInTheCartOfTheCurrentAccount() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+        viewModel.onEvent(FleetEvent.SelectPart("m1-10"))
+
+        viewModel.onEvent(FleetEvent.AddSelectedPartToCart)
+        viewModel.onEvent(FleetEvent.AddSelectedPartToCart)
+        advanceUntilIdle()
+
+        val cart = ObserveCartUseCase(accounts, carts)().first()
+        assertEquals("south-deep", cart.accountId)
+        assertEquals(2, cart.itemCount)
+        assertEquals("55081177", cart.lines.single().product.partNumber)
+        assertEquals(2 * 246_000L, cart.totalMinor)
+        assertEquals("m1-10", viewModel.state.value.addedPartId)
+
+        select(1)
+        assertTrue(ObserveCartUseCase(accounts, carts)().first().isEmpty)
+    }
+
+    @Test
+    fun addingDoesNothingWithoutASelectedPart() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+
+        viewModel.onEvent(FleetEvent.AddSelectedPartToCart)
+        advanceUntilIdle()
+
+        assertTrue(ObserveCartUseCase(accounts, carts)().first().isEmpty)
+    }
+
+    @Test
+    fun selectingAnotherPartClearsTheAddedConfirmation() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+        viewModel.onEvent(FleetEvent.SelectPart("m1-10"))
+        viewModel.onEvent(FleetEvent.AddSelectedPartToCart)
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.SelectPart("m1-13"))
+
+        assertNull(viewModel.state.value.addedPartId)
+    }
+
+    @Test
+    fun backLeavesTheIpcAndClearsItsParts() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+
+        viewModel.onEvent(FleetEvent.Back)
+
+        assertEquals(FleetStep.MachineDetail, viewModel.state.value.step)
+        assertTrue(viewModel.state.value.parts.isEmpty())
+    }
+
+    @Test
+    fun theIpcOfAnotherAccountsMachineHasNoParts() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenMachine("m1"))
+        advanceUntilIdle()
+        val fleet = InMemoryFleetRepository()
+
+        assertTrue(GetPartsUseCase(accounts, fleet)("m4").isEmpty())
+        assertTrue(GetPartsUseCase(accounts, fleet)("m1").isNotEmpty())
     }
 }

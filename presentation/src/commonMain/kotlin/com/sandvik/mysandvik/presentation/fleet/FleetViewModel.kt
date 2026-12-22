@@ -3,13 +3,16 @@ package com.sandvik.mysandvik.presentation.fleet
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
+import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualsUseCase
+import com.sandvik.mysandvik.domain.fleet.GetPartsUseCase
 import com.sandvik.mysandvik.domain.fleet.Machine
 import com.sandvik.mysandvik.domain.fleet.ManualContent
 import com.sandvik.mysandvik.domain.fleet.Manual
+import com.sandvik.mysandvik.domain.fleet.Part
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import kotlinx.coroutines.Job
@@ -20,8 +23,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** F1 hub, F2 machine list, F3 machine detail, F4 manual list, F5 manual viewer. */
-enum class FleetStep { Hub, Machines, MachineDetail, Manuals, ManualViewer }
+/** F1 hub, F2 machine list, F3 machine detail, F4 manual list, F5 manual viewer, F6 IPC. */
+enum class FleetStep { Hub, Machines, MachineDetail, Manuals, ManualViewer, Ipc }
 
 data class FleetState(
     val step: FleetStep = FleetStep.Hub,
@@ -29,16 +32,24 @@ data class FleetState(
     val machine: Machine? = null,
     val manuals: List<Manual> = emptyList(),
     val manualContent: ManualContent? = null,
+    val parts: List<Part> = emptyList(),
+    val selectedPartId: String? = null,
+    val addedPartId: String? = null,
     val machinesLoading: Boolean = true,
     val isLoading: Boolean = false,
     val language: Language = Language.English,
-)
+) {
+    val selectedPart: Part? get() = parts.firstOrNull { it.id == selectedPartId }
+}
 
 sealed interface FleetEvent {
     data object OpenMachines : FleetEvent
     data class OpenMachine(val id: String) : FleetEvent
     data object OpenManuals : FleetEvent
     data class OpenManual(val id: String) : FleetEvent
+    data object OpenIpc : FleetEvent
+    data class SelectPart(val id: String) : FleetEvent
+    data object AddSelectedPartToCart : FleetEvent
     data object Back : FleetEvent
 }
 
@@ -48,6 +59,8 @@ class FleetViewModel(
     private val getMachine: GetMachineUseCase,
     private val getManuals: GetManualsUseCase,
     private val getManualContent: GetManualContentUseCase,
+    private val getParts: GetPartsUseCase,
+    private val addPartToCart: AddPartToCartUseCase,
     observeLanguage: ObserveLanguageUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(FleetState(language = observeLanguage().value))
@@ -74,6 +87,12 @@ class FleetViewModel(
             is FleetEvent.OpenMachine -> openMachine(event.id)
             FleetEvent.OpenManuals -> openManuals()
             is FleetEvent.OpenManual -> openManual(event.id)
+            FleetEvent.OpenIpc -> openIpc()
+            is FleetEvent.SelectPart -> _state.update {
+                if (it.step != FleetStep.Ipc || it.parts.none { part -> part.id == event.id }) it
+                else it.copy(selectedPartId = event.id.takeUnless { id -> id == it.selectedPartId }, addedPartId = null)
+            }
+            FleetEvent.AddSelectedPartToCart -> addSelectedPart()
             FleetEvent.Back -> back()
         }
     }
@@ -82,6 +101,7 @@ class FleetViewModel(
         loadJob?.cancel()
         _state.update {
             when (it.step) {
+                FleetStep.Ipc -> it.copy(step = FleetStep.MachineDetail, parts = emptyList(), selectedPartId = null, addedPartId = null, isLoading = false)
                 FleetStep.ManualViewer -> it.copy(step = FleetStep.Manuals, manualContent = null, isLoading = false)
                 FleetStep.Manuals -> it.copy(step = FleetStep.MachineDetail, manuals = emptyList(), isLoading = false)
                 FleetStep.MachineDetail -> it.copy(step = FleetStep.Machines, machine = null, isLoading = false)
@@ -110,6 +130,24 @@ class FleetViewModel(
         loadJob = viewModelScope.launch {
             val manuals = getManuals(machine.id)
             _state.update { it.copy(manuals = manuals, isLoading = false) }
+        }
+    }
+
+    private fun openIpc() {
+        val machine = _state.value.machine ?: return
+        loadJob?.cancel()
+        _state.update { it.copy(step = FleetStep.Ipc, parts = emptyList(), selectedPartId = null, addedPartId = null, isLoading = true) }
+        loadJob = viewModelScope.launch {
+            val parts = getParts(machine.id)
+            _state.update { it.copy(parts = parts, isLoading = false) }
+        }
+    }
+
+    private fun addSelectedPart() {
+        val part = _state.value.selectedPart ?: return
+        viewModelScope.launch {
+            addPartToCart(part)
+            _state.update { if (it.selectedPartId == part.id) it.copy(addedPartId = part.id) else it }
         }
     }
 

@@ -194,6 +194,18 @@ enum class Str(vararg translations: String) {
         "{0} pages", "{0} pages", "{0} sivua", "Страниц: {0}", "{0} sider",
         "{0} Seiten", "{0} sidor", "{0} páginas", "{0} 页", "Stron: {0}",
     ),
+    PartsCatalogue(
+        "Parts catalogue (IPC)", "Catalogue de pièces (IPC)", "Varaosaluettelo (IPC)", "Каталог запчастей (IPC)", "Delekatalog (IPC)",
+        "Teilekatalog (IPC)", "Reservdelskatalog (IPC)", "Catálogo de peças (IPC)", "零件目录 (IPC)", "Katalog części (IPC)",
+    ),
+    SelectPartHint(
+        "Tap a number to see the part", "Touchez un numéro pour voir la pièce", "Napauta numeroa nähdäksesi osan", "Нажмите на номер, чтобы увидеть деталь", "Trykk på et nummer for å se delen",
+        "Tippen Sie auf eine Nummer, um das Teil zu sehen", "Tryck på ett nummer för att se delen", "Toque num número para ver a peça", "点击编号查看零件", "Dotknij numeru, aby zobaczyć część",
+    ),
+    AddedToCart(
+        "Added to cart", "Ajouté au panier", "Lisätty ostoskoriin", "Добавлено в корзину", "Lagt i handlekurven",
+        "Zum Warenkorb hinzugefügt", "Tillagd i varukorgen", "Adicionado ao carrinho", "已加入购物车", "Dodano do koszyka",
+    ),
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",

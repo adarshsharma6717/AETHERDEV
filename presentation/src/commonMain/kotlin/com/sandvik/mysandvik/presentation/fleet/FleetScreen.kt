@@ -4,10 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.sandvik.mysandvik.designsystem.components.AddToCartButton
+import com.sandvik.mysandvik.designsystem.components.IpcHotspot
 import com.sandvik.mysandvik.designsystem.components.PillStatus
 import com.sandvik.mysandvik.designsystem.components.SandvikIconImage
 import com.sandvik.mysandvik.designsystem.components.StatusPill
@@ -33,6 +38,7 @@ import com.sandvik.mysandvik.domain.fleet.Manual
 import com.sandvik.mysandvik.domain.fleet.ManualPage
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.presentation.i18n.Str
+import com.sandvik.mysandvik.presentation.shop.formatMoney
 import com.sandvik.mysandvik.presentation.i18n.text
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -57,11 +63,15 @@ fun FleetContent(state: FleetState, onEvent: (FleetEvent) -> Unit) {
             }
             FleetStep.MachineDetail -> {
                 Header(state.machine?.name.orEmpty()) { onEvent(FleetEvent.Back) }
-                state.machine?.let { MachineDetail(it, language) { onEvent(FleetEvent.OpenManuals) } }
+                state.machine?.let { MachineDetail(it, language, { onEvent(FleetEvent.OpenManuals) }) { onEvent(FleetEvent.OpenIpc) } }
             }
             FleetStep.Manuals -> {
                 Header(language.text(Str.Manuals)) { onEvent(FleetEvent.Back) }
                 ManualList(state.manuals, language, state.isLoading) { onEvent(FleetEvent.OpenManual(it)) }
+            }
+            FleetStep.Ipc -> {
+                Header(language.text(Str.PartsCatalogue)) { onEvent(FleetEvent.Back) }
+                Ipc(state, onEvent)
             }
             FleetStep.ManualViewer -> {
                 Header(state.manualContent?.manual?.title.orEmpty()) { onEvent(FleetEvent.Back) }
@@ -163,7 +173,7 @@ private fun MachineList(machines: List<Machine>, language: Language, isLoading: 
 }
 
 @Composable
-private fun MachineDetail(machine: Machine, language: Language, onOpenManuals: () -> Unit) {
+private fun MachineDetail(machine: Machine, language: Language, onOpenManuals: () -> Unit, onOpenIpc: () -> Unit) {
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     Column(
@@ -189,6 +199,15 @@ private fun MachineDetail(machine: Machine, language: Language, onOpenManuals: (
         ) {
             SandvikIconImage(SandvikIcon.Book, colors.sand, size = 22.dp)
             BasicText(language.text(Str.Manuals), style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
+            SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).clickable(onClick = onOpenIpc).padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SandvikIconImage(SandvikIcon.Wrench, colors.sand, size = 22.dp)
+            BasicText(language.text(Str.PartsCatalogue), style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
             SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
         }
     }
@@ -249,6 +268,50 @@ private fun Viewer(pages: List<ManualPage>) {
             ) {
                 BasicText(page.heading, style = type.heading.copy(color = colors.black))
                 BasicText(page.body, style = type.body.copy(color = colors.textSecondary))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Ipc(state: FleetState, onEvent: (FleetEvent) -> Unit) {
+    val colors = SandvikTheme.colors
+    val type = SandvikTheme.typography
+    val language = state.language
+    val selected = state.selectedPart
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(16.dp)).background(colors.sandTint),
+        ) {
+            // Placeholder illustration: the real IPC artwork is not available.
+            SandvikIconImage(SandvikIcon.Wrench, colors.sand, size = 120.dp, modifier = Modifier.align(Alignment.Center))
+            state.parts.forEach { part ->
+                IpcHotspot(
+                    number = part.hotspotNumber,
+                    selected = part.id == state.selectedPartId,
+                    onClick = { onEvent(FleetEvent.SelectPart(part.id)) },
+                    modifier = Modifier.offset(maxWidth * part.x - 16.dp, maxHeight * part.y - 16.dp),
+                )
+            }
+        }
+        if (selected == null) {
+            BasicText(language.text(Str.SelectPartHint), style = type.body.copy(color = colors.textSecondary))
+        } else {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BasicText("${selected.hotspotNumber}. ${selected.name}", style = type.heading.copy(color = colors.black))
+                BasicText("${language.text(Str.PartNumber)} ${selected.partNumber}", style = type.footnote.copy(color = colors.textSecondary))
+                BasicText(selected.description, style = type.body.copy(color = colors.textSecondary))
+                BasicText(formatMoney(selected.priceMinor, selected.currency), style = type.bodyLarge.copy(color = colors.black))
+                AddToCartButton(language.text(Str.AddToCart), onClick = { onEvent(FleetEvent.AddSelectedPartToCart) })
+                if (state.addedPartId == selected.id) {
+                    BasicText(language.text(Str.AddedToCart), style = type.footnoteStrong.copy(color = colors.green))
+                }
             }
         }
     }

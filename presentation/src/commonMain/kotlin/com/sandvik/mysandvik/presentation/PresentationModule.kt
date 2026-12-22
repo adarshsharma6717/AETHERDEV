@@ -6,6 +6,7 @@ import com.sandvik.mysandvik.domain.account.SelectAccountUseCase
 import com.sandvik.mysandvik.domain.auth.EnableBiometricSignInUseCase
 import com.sandvik.mysandvik.domain.auth.SignInUseCase
 import com.sandvik.mysandvik.domain.auth.SignOutUseCase
+import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
 import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
@@ -16,6 +17,7 @@ import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualsUseCase
+import com.sandvik.mysandvik.domain.fleet.GetPartsUseCase
 import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
@@ -65,6 +67,8 @@ val presentationModule = module {
     factoryOf(::GetMachineUseCase)
     factoryOf(::GetManualsUseCase)
     factoryOf(::GetManualContentUseCase)
+    factoryOf(::GetPartsUseCase)
+    factoryOf(::AddPartToCartUseCase)
     viewModelOf(::FleetViewModel)
     viewModelOf(::ShellViewModel)
     viewModelOf(::ShopViewModel)

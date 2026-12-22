@@ -35,3 +35,12 @@ class GetManualContentUseCase(private val accounts: AccountRepository, private v
         return content.takeIf { fleet.machine(it.manual.machineId)?.accountId == account.id }
     }
 }
+
+/** Lists the Parts of a Machine's IPC, only when the Machine belongs to the selected Account. */
+class GetPartsUseCase(private val accounts: AccountRepository, private val fleet: FleetRepository) {
+    suspend operator fun invoke(machineId: String): List<Part> {
+        val account = accounts.currentAccount.value ?: return emptyList()
+        if (fleet.machine(machineId)?.accountId != account.id) return emptyList()
+        return fleet.parts(machineId)
+    }
+}
