@@ -15,30 +15,46 @@ import com.sandvik.mysandvik.designsystem.components.SandvikTabBar
 import com.sandvik.mysandvik.designsystem.components.TabBarItem
 import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
+import com.sandvik.mysandvik.domain.language.Language
+import com.sandvik.mysandvik.presentation.home.HomeScreen
+import com.sandvik.mysandvik.presentation.home.HomeSheets
+import com.sandvik.mysandvik.presentation.home.HomeViewModel
+import com.sandvik.mysandvik.presentation.i18n.Str
+import com.sandvik.mysandvik.presentation.i18n.text
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun AppTab.toTabBarItem() = when (this) {
-    AppTab.Home -> TabBarItem("Home", SandvikIcon.Home)
-    AppTab.Shop -> TabBarItem("Shop", SandvikIcon.Shop)
-    AppTab.Fleet -> TabBarItem("My fleet", SandvikIcon.Fleet)
-    AppTab.More -> TabBarItem("More", SandvikIcon.More)
+private fun AppTab.toTabBarItem(language: Language) = when (this) {
+    AppTab.Home -> TabBarItem(language.text(Str.TabHome), SandvikIcon.Home)
+    AppTab.Shop -> TabBarItem(language.text(Str.TabShop), SandvikIcon.Shop)
+    AppTab.Fleet -> TabBarItem(language.text(Str.TabFleet), SandvikIcon.Fleet)
+    AppTab.More -> TabBarItem(language.text(Str.TabMore), SandvikIcon.More)
 }
 
 @Composable
-fun ShellScreen(viewModel: ShellViewModel = koinViewModel()) {
+fun ShellScreen(
+    viewModel: ShellViewModel = koinViewModel(),
+    homeViewModel: HomeViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
+    val homeState by homeViewModel.state.collectAsState()
     val tabs = AppTab.entries
-    Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            BasicText(
-                text = state.selectedTab.toTabBarItem().label,
-                style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                when (state.selectedTab) {
+                    AppTab.Home -> HomeScreen(homeState, homeViewModel::onEvent)
+                    else -> BasicText(
+                        text = state.selectedTab.toTabBarItem(state.language).label,
+                        style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),
+                    )
+                }
+            }
+            SandvikTabBar(
+                items = tabs.map { it.toTabBarItem(state.language) },
+                selectedIndex = tabs.indexOf(state.selectedTab),
+                onSelect = { viewModel.onEvent(ShellEvent.TabSelected(tabs[it])) },
             )
         }
-        SandvikTabBar(
-            items = tabs.map { it.toTabBarItem() },
-            selectedIndex = tabs.indexOf(state.selectedTab),
-            onSelect = { viewModel.onEvent(ShellEvent.TabSelected(tabs[it])) },
-        )
+        HomeSheets(homeState, homeViewModel::onEvent)
     }
 }

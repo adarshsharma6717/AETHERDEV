@@ -1,6 +1,10 @@
 package com.sandvik.mysandvik.presentation.shell
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sandvik.mysandvik.domain.language.Language
+import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -8,15 +12,21 @@ import kotlinx.coroutines.flow.update
 
 enum class AppTab { Home, Shop, Fleet, More }
 
-data class ShellState(val selectedTab: AppTab = AppTab.Home)
+data class ShellState(val selectedTab: AppTab = AppTab.Home, val language: Language = Language.English)
 
 sealed interface ShellEvent {
     data class TabSelected(val tab: AppTab) : ShellEvent
 }
 
-class ShellViewModel : ViewModel() {
-    private val _state = MutableStateFlow(ShellState())
+class ShellViewModel(observeLanguage: ObserveLanguageUseCase) : ViewModel() {
+    private val _state = MutableStateFlow(ShellState(language = observeLanguage().value))
     val state: StateFlow<ShellState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            observeLanguage().collect { language -> _state.update { it.copy(language = language) } }
+        }
+    }
 
     fun onEvent(event: ShellEvent) {
         when (event) {

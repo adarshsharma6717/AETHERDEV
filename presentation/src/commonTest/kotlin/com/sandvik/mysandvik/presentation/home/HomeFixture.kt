@@ -1,0 +1,23 @@
+package com.sandvik.mysandvik.presentation.home
+
+import com.sandvik.mysandvik.data.mock.account.InMemoryAccountRepository
+import com.sandvik.mysandvik.data.mock.home.InMemoryHomeRepository
+import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
+import com.sandvik.mysandvik.domain.account.GetAccountsUseCase
+import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
+import com.sandvik.mysandvik.domain.account.SelectAccountUseCase
+import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
+import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
+
+fun homeViewModel(
+    accounts: InMemoryAccountRepository = InMemoryAccountRepository(),
+    languages: InMemoryLanguageRepository = InMemoryLanguageRepository(),
+): HomeViewModel = HomeViewModel(
+    observeAccount = ObserveCurrentAccountUseCase(accounts),
+    getHomeSummary = GetHomeSummaryUseCase(InMemoryHomeRepository()),
+    getAccounts = GetAccountsUseCase(accounts),
+    selectAccount = SelectAccountUseCase(accounts),
+    observeLanguage = ObserveLanguageUseCase(languages),
+    setLanguage = SetLanguageUseCase(languages),
+)

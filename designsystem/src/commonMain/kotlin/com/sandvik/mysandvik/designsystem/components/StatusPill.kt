@@ -26,7 +26,7 @@ enum class PillStatus(val label: String) {
 }
 
 @Composable
-fun StatusPill(status: PillStatus, modifier: Modifier = Modifier) {
+fun StatusPill(status: PillStatus, modifier: Modifier = Modifier, label: String = status.label) {
     val colors = SandvikTheme.colors
     val background: Color
     val foreground: Color
@@ -52,7 +52,7 @@ fun StatusPill(status: PillStatus, modifier: Modifier = Modifier) {
     ) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
         BasicText(
-            text = status.label,
+            text = label,
             style = SandvikTheme.typography.footnoteStrong.copy(color = foreground),
         )
     }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -64,13 +65,14 @@ fun SandvikSearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    containerColor: Color = SandvikTheme.colors.white,
 ) {
     val colors = SandvikTheme.colors
     androidx.compose.foundation.layout.Row(
         modifier
             .fillMaxWidth()
             .height(44.dp)
-            .background(colors.white, RoundedCornerShape(12.dp))
+            .background(containerColor, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
