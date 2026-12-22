@@ -51,10 +51,11 @@ class HomeViewModel(
     observeLanguage: ObserveLanguageUseCase,
     private val setLanguage: SetLanguageUseCase,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(HomeState())
+    private val _state = MutableStateFlow(HomeState(language = observeLanguage().value))
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     init {
+        loadAccounts()
         viewModelScope.launch {
             observeAccount().collectLatest { account ->
                 _state.update { it.copy(account = account, summary = null) }
@@ -88,6 +89,10 @@ class HomeViewModel(
 
     private fun openAccountSheet() {
         _state.update { it.copy(sheet = HomeSheet.Account) }
+        loadAccounts()
+    }
+
+    private fun loadAccounts() {
         viewModelScope.launch {
             val accounts = getAccounts()
             _state.update { it.copy(accounts = accounts) }

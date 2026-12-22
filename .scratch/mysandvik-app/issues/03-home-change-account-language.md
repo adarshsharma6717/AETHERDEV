@@ -12,3 +12,5 @@
 - [x] ViewModel tests cover account switching and language switching
 
 **Caveats:** Figma tool limit hit before H1b, so the Mponeng figures are invented (marked in code). Only Home, tab and sheet UI strings are translated; mock data and sign-in stay English. Icons are Lucide stand-ins. Bell, cart, search, quick actions and "View all" are no-ops until tickets 04-09. Verified by 25 ViewModel tests, offscreen renders of H1/H1b/H2/H3 (+French), a Koin-graph flow test, assembleDebug, desktopJar and an iOS simulator launch (sign-in taps not automated).
+
+Review follow-up: use glossary term "Quote Request"; Home starts in the current language; accounts preloaded so the Change account sheet is never empty.

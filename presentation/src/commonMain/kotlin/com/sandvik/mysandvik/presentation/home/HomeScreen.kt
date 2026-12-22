@@ -279,7 +279,7 @@ private fun RecentOrderRow(order: RecentOrder, language: Language) {
     val type = SandvikTheme.typography
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(40.dp).background(colors.background, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            SandvikIconImage(if (order.isQuotation) SandvikIcon.File else SandvikIcon.Package, colors.black, size = 20.dp)
+            SandvikIconImage(if (order.isQuoteRequest) SandvikIcon.File else SandvikIcon.Package, colors.black, size = 20.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(order.title, style = type.body.copy(color = colors.black))

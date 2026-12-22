@@ -5,7 +5,7 @@ data class FleetOverview(val activePercent: Int, val inactivePercent: Int, val o
 
 enum class RecentOrderStatus { Shipped, Pending }
 
-data class RecentOrder(val title: String, val detail: String, val status: RecentOrderStatus, val isQuotation: Boolean)
+data class RecentOrder(val title: String, val detail: String, val status: RecentOrderStatus, val isQuoteRequest: Boolean)
 
 data class Promotion(val title: String, val validUntil: String)
 
