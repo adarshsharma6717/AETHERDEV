@@ -9,7 +9,12 @@ import com.sandvik.mysandvik.domain.auth.SignOutUseCase
 import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
+import com.sandvik.mysandvik.domain.notifications.MarkAllNotificationsReadUseCase
+import com.sandvik.mysandvik.domain.notifications.MarkNotificationReadUseCase
+import com.sandvik.mysandvik.domain.notifications.ObserveNotificationsUseCase
+import com.sandvik.mysandvik.domain.notifications.PublishNotificationUseCase
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
+import com.sandvik.mysandvik.presentation.notifications.NotificationsViewModel
 import com.sandvik.mysandvik.presentation.shell.ShellViewModel
 import com.sandvik.mysandvik.presentation.signin.SignInViewModel
 import org.koin.core.module.dsl.factoryOf
@@ -26,7 +31,12 @@ val presentationModule = module {
     factoryOf(::GetHomeSummaryUseCase)
     factoryOf(::ObserveLanguageUseCase)
     factoryOf(::SetLanguageUseCase)
+    factoryOf(::ObserveNotificationsUseCase)
+    factoryOf(::MarkNotificationReadUseCase)
+    factoryOf(::MarkAllNotificationsReadUseCase)
+    factoryOf(::PublishNotificationUseCase)
     viewModelOf(::ShellViewModel)
+    viewModelOf(::NotificationsViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SignInViewModel)
 }

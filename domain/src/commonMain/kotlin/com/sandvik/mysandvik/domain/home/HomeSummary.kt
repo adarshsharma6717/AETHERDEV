@@ -12,7 +12,6 @@ data class Promotion(val title: String, val validUntil: String)
 data class HomeSummary(
     val userFirstName: String,
     val offlineSyncedMinutesAgo: Int,
-    val unreadNotifications: Int,
     val cartItems: Int,
     val fleet: FleetOverview,
     val recentOrders: List<RecentOrder>,

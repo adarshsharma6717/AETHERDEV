@@ -44,12 +44,12 @@ import com.sandvik.mysandvik.presentation.i18n.Str
 import com.sandvik.mysandvik.presentation.i18n.text
 
 @Composable
-fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit) {
+fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit) {
     val colors = SandvikTheme.colors
     val language = state.language
     val summary = state.summary
     Column(Modifier.fillMaxSize().background(colors.background)) {
-        HomeHeader(state, onEvent)
+        HomeHeader(state, onEvent, onOpenNotifications)
         if (summary != null) {
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 20.dp),
@@ -67,7 +67,7 @@ fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 }
 
 @Composable
-private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit) {
+private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit) {
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     Row(
@@ -112,16 +112,19 @@ private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit) {
             SandvikIconImage(SandvikIcon.Globe, colors.black, size = 18.dp)
             BasicText(state.language.code.uppercase(), style = type.footnoteStrong.copy(color = colors.black))
         }
-        BadgedIconButton(SandvikIcon.Bell, state.summary?.unreadNotifications ?: 0)
+        BadgedIconButton(SandvikIcon.Bell, state.unreadNotifications, onClick = onOpenNotifications)
         BadgedIconButton(SandvikIcon.Cart, state.summary?.cartItems ?: 0)
     }
 }
 
 @Composable
-private fun BadgedIconButton(icon: SandvikIcon, count: Int) {
+private fun BadgedIconButton(icon: SandvikIcon, count: Int, onClick: () -> Unit = {}) {
     val colors = SandvikTheme.colors
     Box {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(colors.white), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(colors.white).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
             SandvikIconImage(icon, colors.black, size = 22.dp)
         }
         if (count > 0) {

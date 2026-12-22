@@ -71,7 +71,33 @@ enum class Str(vararg translations: String) {
         "Search accounts", "Rechercher des comptes", "Hae tilejä", "Поиск аккаунтов", "Søk etter kontoer",
         "Konten suchen", "Sök konton", "Pesquisar contas", "搜索账户", "Szukaj kont",
     ),
-    Current("Current", "Actuel", "Nykyinen", "Текущий", "Gjeldende", "Aktuell", "Nuvarande", "Atual", "当前", "Bieżący");
+    Current("Current", "Actuel", "Nykyinen", "Текущий", "Gjeldende", "Aktuell", "Nuvarande", "Atual", "当前", "Bieżący"),
+    NotificationsTitle(
+        "Notifications", "Notifications", "Ilmoitukset", "Уведомления", "Varsler",
+        "Benachrichtigungen", "Aviseringar", "Notificações", "通知", "Powiadomienia",
+    ),
+    MarkAllRead(
+        "Mark all as read", "Tout marquer comme lu", "Merkitse kaikki luetuiksi", "Отметить все как прочитанные",
+        "Merk alle som lest", "Alle als gelesen markieren", "Markera alla som lästa", "Marcar tudo como lido",
+        "全部标为已读", "Oznacz wszystkie jako przeczytane",
+    ),
+    AllCaughtUp(
+        "You're all caught up", "Vous êtes à jour", "Olet ajan tasalla", "Вы всё прочитали", "Du er oppdatert",
+        "Alles erledigt", "Du är ikapp", "Está tudo em dia", "您已查看全部通知", "Jesteś na bieżąco",
+    ),
+    JustNow("Just now", "À l'instant", "Juuri nyt", "Только что", "Akkurat nå", "Gerade eben", "Just nu", "Agora mesmo", "刚刚", "Przed chwilą"),
+    MinutesAgo(
+        "{0} min ago", "il y a {0} min", "{0} min sitten", "{0} мин назад", "for {0} min siden",
+        "vor {0} Min.", "för {0} min sedan", "há {0} min", "{0} 分钟前", "{0} min temu",
+    ),
+    HoursAgo(
+        "{0} h ago", "il y a {0} h", "{0} h sitten", "{0} ч назад", "for {0} t siden",
+        "vor {0} Std.", "för {0} tim sedan", "há {0} h", "{0} 小时前", "{0} godz. temu",
+    ),
+    DaysAgo(
+        "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
+        "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",
+    );
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size) { "$name needs one translation per language" }
@@ -83,3 +109,10 @@ enum class Str(vararg translations: String) {
 
 fun Language.text(str: Str, vararg args: String): String =
     args.foldIndexed(str.inLanguage(this)) { index, text, arg -> text.replace("{$index}", arg) }
+
+fun Language.timeAgo(minutes: Int): String = when {
+    minutes < 1 -> text(Str.JustNow)
+    minutes < 60 -> text(Str.MinutesAgo, minutes.toString())
+    minutes < 1_440 -> text(Str.HoursAgo, (minutes / 60).toString())
+    else -> text(Str.DaysAgo, (minutes / 1_440).toString())
+}

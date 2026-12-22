@@ -2,6 +2,7 @@ package com.sandvik.mysandvik.presentation.home
 
 import com.sandvik.mysandvik.data.mock.account.InMemoryAccountRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
+import com.sandvik.mysandvik.data.mock.notifications.InMemoryNotificationRepository
 import com.sandvik.mysandvik.domain.language.Language
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -100,5 +101,18 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.DismissSheet)
 
         assertEquals(HomeSheet.None, viewModel.state.value.sheet)
+    }
+
+    @Test
+    fun bellBadgeFollowsUnreadNotifications() = runTest {
+        val notifications = InMemoryNotificationRepository()
+        val viewModel = homeViewModel(notifications = notifications)
+        advanceUntilIdle()
+        assertEquals(3, viewModel.state.value.unreadNotifications)
+
+        notifications.markAllRead()
+        advanceUntilIdle()
+
+        assertEquals(0, viewModel.state.value.unreadNotifications)
     }
 }

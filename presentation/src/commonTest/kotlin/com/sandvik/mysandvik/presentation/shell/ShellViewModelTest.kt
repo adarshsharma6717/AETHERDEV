@@ -54,6 +54,17 @@ class ShellViewModelTest {
     }
 
     @Test
+    fun opensAndClosesNotifications() {
+        val viewModel = shellViewModel()
+
+        viewModel.onEvent(ShellEvent.OpenNotifications)
+        assertEquals(true, viewModel.state.value.notificationsOpen)
+
+        viewModel.onEvent(ShellEvent.CloseNotifications)
+        assertEquals(false, viewModel.state.value.notificationsOpen)
+    }
+
+    @Test
     fun tabsAreOrderedHomeShopFleetMore() {
         assertEquals(
             listOf(AppTab.Home, AppTab.Shop, AppTab.Fleet, AppTab.More),

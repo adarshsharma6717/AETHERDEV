@@ -6,12 +6,15 @@ import com.sandvik.mysandvik.data.mock.auth.FakeBiometricAuth
 import com.sandvik.mysandvik.data.mock.auth.InMemoryUserRepository
 import com.sandvik.mysandvik.data.mock.home.InMemoryHomeRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
+import com.sandvik.mysandvik.data.mock.notifications.InMemoryNotificationRepository
 import com.sandvik.mysandvik.domain.account.AccountRepository
 import com.sandvik.mysandvik.domain.auth.AuthProvider
 import com.sandvik.mysandvik.domain.auth.BiometricAuth
 import com.sandvik.mysandvik.domain.auth.UserRepository
 import com.sandvik.mysandvik.domain.home.HomeRepository
 import com.sandvik.mysandvik.domain.language.LanguageRepository
+import com.sandvik.mysandvik.domain.notifications.NotificationPublisher
+import com.sandvik.mysandvik.domain.notifications.NotificationRepository
 import org.koin.dsl.module
 
 /** Binds mock implementations of the domain repositories. Swap this module to connect a real data source. */
@@ -22,4 +25,7 @@ val mockDataModule = module {
     single<AccountRepository> { InMemoryAccountRepository() }
     single<HomeRepository> { InMemoryHomeRepository() }
     single<LanguageRepository> { InMemoryLanguageRepository() }
+    single { InMemoryNotificationRepository() }
+    single<NotificationRepository> { get<InMemoryNotificationRepository>() }
+    single<NotificationPublisher> { get<InMemoryNotificationRepository>() }
 }

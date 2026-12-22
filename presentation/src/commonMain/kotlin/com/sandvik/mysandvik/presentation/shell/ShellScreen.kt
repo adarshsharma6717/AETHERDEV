@@ -21,6 +21,7 @@ import com.sandvik.mysandvik.presentation.home.HomeSheets
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
 import com.sandvik.mysandvik.presentation.i18n.Str
 import com.sandvik.mysandvik.presentation.i18n.text
+import com.sandvik.mysandvik.presentation.notifications.NotificationsScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 private fun AppTab.toTabBarItem(language: Language) = when (this) {
@@ -42,7 +43,11 @@ fun ShellScreen(
         Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when (state.selectedTab) {
-                    AppTab.Home -> HomeScreen(homeState, homeViewModel::onEvent)
+                    AppTab.Home -> HomeScreen(
+                        homeState,
+                        homeViewModel::onEvent,
+                        onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
+                    )
                     else -> BasicText(
                         text = state.selectedTab.toTabBarItem(state.language).label,
                         style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),
@@ -56,5 +61,8 @@ fun ShellScreen(
             )
         }
         HomeSheets(homeState, homeViewModel::onEvent)
+        if (state.notificationsOpen) {
+            NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
+        }
     }
 }

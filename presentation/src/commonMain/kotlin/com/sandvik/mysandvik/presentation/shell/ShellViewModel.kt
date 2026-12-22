@@ -12,10 +12,16 @@ import kotlinx.coroutines.flow.update
 
 enum class AppTab { Home, Shop, Fleet, More }
 
-data class ShellState(val selectedTab: AppTab = AppTab.Home, val language: Language = Language.English)
+data class ShellState(
+    val selectedTab: AppTab = AppTab.Home,
+    val language: Language = Language.English,
+    val notificationsOpen: Boolean = false,
+)
 
 sealed interface ShellEvent {
     data class TabSelected(val tab: AppTab) : ShellEvent
+    data object OpenNotifications : ShellEvent
+    data object CloseNotifications : ShellEvent
 }
 
 class ShellViewModel(observeLanguage: ObserveLanguageUseCase) : ViewModel() {
@@ -31,6 +37,8 @@ class ShellViewModel(observeLanguage: ObserveLanguageUseCase) : ViewModel() {
     fun onEvent(event: ShellEvent) {
         when (event) {
             is ShellEvent.TabSelected -> _state.update { it.copy(selectedTab = event.tab) }
+            ShellEvent.OpenNotifications -> _state.update { it.copy(notificationsOpen = true) }
+            ShellEvent.CloseNotifications -> _state.update { it.copy(notificationsOpen = false) }
         }
     }
 }

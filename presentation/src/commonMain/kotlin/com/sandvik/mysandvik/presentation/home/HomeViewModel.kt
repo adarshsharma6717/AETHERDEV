@@ -11,6 +11,7 @@ import com.sandvik.mysandvik.domain.home.HomeSummary
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
+import com.sandvik.mysandvik.domain.notifications.ObserveNotificationsUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,7 @@ data class HomeState(
     val account: Account? = null,
     val summary: HomeSummary? = null,
     val language: Language = Language.English,
+    val unreadNotifications: Int = 0,
     val sheet: HomeSheet = HomeSheet.None,
     val accounts: List<Account> = emptyList(),
     val accountQuery: String = "",
@@ -50,8 +52,14 @@ class HomeViewModel(
     private val selectAccount: SelectAccountUseCase,
     observeLanguage: ObserveLanguageUseCase,
     private val setLanguage: SetLanguageUseCase,
+    observeNotifications: ObserveNotificationsUseCase,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(HomeState(language = observeLanguage().value))
+    private val _state = MutableStateFlow(
+        HomeState(
+            language = observeLanguage().value,
+            unreadNotifications = observeNotifications().value.count { !it.isRead },
+        ),
+    )
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     init {
@@ -63,6 +71,11 @@ class HomeViewModel(
                     val summary = getHomeSummary(account)
                     _state.update { it.copy(summary = summary) }
                 }
+            }
+        }
+        viewModelScope.launch {
+            observeNotifications().collect { list ->
+                _state.update { it.copy(unreadNotifications = list.count { n -> !n.isRead }) }
             }
         }
         viewModelScope.launch {

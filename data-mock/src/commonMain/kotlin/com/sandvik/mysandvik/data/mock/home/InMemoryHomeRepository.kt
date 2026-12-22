@@ -21,7 +21,6 @@ class InMemoryHomeRepository(private val latencyMillis: Long = 200) : HomeReposi
         val SOUTH_DEEP = HomeSummary(
             userFirstName = "Anna",
             offlineSyncedMinutesAgo = 5,
-            unreadNotifications = 3,
             cartItems = 2,
             fleet = FleetOverview(activePercent = 71, inactivePercent = 22, onOrderPercent = 6),
             recentOrders = listOf(
@@ -35,7 +34,6 @@ class InMemoryHomeRepository(private val latencyMillis: Long = 200) : HomeReposi
         val MPONENG = HomeSummary(
             userFirstName = "Anna",
             offlineSyncedMinutesAgo = 5,
-            unreadNotifications = 1,
             cartItems = 0,
             fleet = FleetOverview(activePercent = 64, inactivePercent = 28, onOrderPercent = 8),
             recentOrders = listOf(
