@@ -146,8 +146,8 @@ class FleetViewModel(
     private fun addSelectedPart() {
         val part = _state.value.selectedPart ?: return
         viewModelScope.launch {
-            addPartToCart(part)
-            _state.update { if (it.selectedPartId == part.id) it.copy(addedPartId = part.id) else it }
+            val added = addPartToCart(part)
+            _state.update { if (added && it.selectedPartId == part.id) it.copy(addedPartId = part.id) else it }
         }
     }
 

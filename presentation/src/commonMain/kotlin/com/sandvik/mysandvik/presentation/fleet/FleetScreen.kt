@@ -298,7 +298,7 @@ private fun Ipc(state: FleetState, onEvent: (FleetEvent) -> Unit) {
             }
         }
         if (selected == null) {
-            BasicText(language.text(Str.SelectPartHint), style = type.body.copy(color = colors.textSecondary))
+            if (!state.isLoading) BasicText(language.text(Str.SelectPartHint), style = type.body.copy(color = colors.textSecondary))
         } else {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).padding(16.dp),
