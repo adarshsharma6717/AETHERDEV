@@ -9,6 +9,8 @@ import com.sandvik.mysandvik.data.mock.cart.InMemoryOrderRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryPendingOrderRepository
 import com.sandvik.mysandvik.data.mock.connectivity.FakeConnectivityMonitor
 import com.sandvik.mysandvik.data.mock.cart.InMemoryQuoteRequestRepository
+import com.sandvik.mysandvik.data.mock.device.FakeBarcodeScanner
+import com.sandvik.mysandvik.data.mock.device.FakeLocationProvider
 import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.home.InMemoryHomeRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
@@ -24,6 +26,8 @@ import com.sandvik.mysandvik.domain.cart.PendingOrderRepository
 import com.sandvik.mysandvik.domain.cart.QuoteRequestRepository
 import com.sandvik.mysandvik.domain.connectivity.ConnectivityMonitor
 import com.sandvik.mysandvik.domain.connectivity.ConnectivitySimulator
+import com.sandvik.mysandvik.domain.device.BarcodeScanner
+import com.sandvik.mysandvik.domain.device.LocationProvider
 import com.sandvik.mysandvik.domain.fleet.FleetRepository
 import com.sandvik.mysandvik.domain.home.HomeRepository
 import com.sandvik.mysandvik.domain.language.LanguageRepository
@@ -36,6 +40,8 @@ import org.koin.dsl.module
 val mockDataModule = module {
     single<AuthProvider> { FakeAuthProvider() }
     single<BiometricAuth> { FakeBiometricAuth() }
+    single<BarcodeScanner> { FakeBarcodeScanner() }
+    single<LocationProvider> { FakeLocationProvider() }
     single<UserRepository> { InMemoryUserRepository() }
     single<AccountRepository> { InMemoryAccountRepository() }
     single<HomeRepository> { InMemoryHomeRepository() }
