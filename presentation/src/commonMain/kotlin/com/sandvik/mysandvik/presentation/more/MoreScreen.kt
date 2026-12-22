@@ -35,7 +35,15 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MoreScreen(onOpenLanguage: () -> Unit, onSignOut: () -> Unit, viewModel: MoreViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
-    MoreContent(state, viewModel::onEvent, onOpenLanguage, onSignOut)
+    MoreContent(
+        state,
+        viewModel::onEvent,
+        onOpenLanguage,
+        onSignOut = {
+            viewModel.onEvent(MoreEvent.Back)
+            onSignOut()
+        },
+    )
 }
 
 @Composable

@@ -32,7 +32,15 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SearchScreen(onClose: () -> Unit, onOpen: (SearchTarget) -> Unit, viewModel: SearchViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsState()
-    SearchContent(state, viewModel::onEvent, onClose, onOpen)
+    SearchContent(
+        state,
+        viewModel::onEvent,
+        onClose,
+        onOpen = { target ->
+            viewModel.onEvent(SearchEvent.Clear)
+            onOpen(target)
+        },
+    )
 }
 
 @Composable

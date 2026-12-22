@@ -20,7 +20,8 @@ class SendPendingOrdersUseCase(
     /** Returns how many Pending Orders were sent. */
     suspend operator fun invoke(): Int = lock.withLock {
         val sent = mutableListOf<Order>()
-        for (order in pending.orders.value) {
+        while (true) {
+            val order = pending.orders.value.firstOrNull() ?: break
             try {
                 sent += orders.place(order.accountId, order.lines)
             } catch (e: CancellationException) {

@@ -51,7 +51,7 @@ class ShellViewModel(
         viewModelScope.launch {
             observeConnectivity().collect { online ->
                 _state.update { it.copy(isOnline = online) }
-                if (online) sendPendingOrders()
+                if (online) viewModelScope.launch { sendPendingOrders() }
             }
         }
         viewModelScope.launch {
