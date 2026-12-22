@@ -1,7 +1,7 @@
 package com.sandvik.mysandvik.designsystem.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +45,7 @@ fun SandvikTabBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(role = Role.Tab) { onSelect(index) }
+                        .selectable(selected = selected, role = Role.Tab) { onSelect(index) }
                         .padding(bottom = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),

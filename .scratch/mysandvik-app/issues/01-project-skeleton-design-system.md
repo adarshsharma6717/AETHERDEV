@@ -7,7 +7,7 @@
 **Status:** ready-for-agent
 
 - [x] Modules exist with the dependency direction `:domain` <- `:data-mock` / `:presentation` <- `:composeApp`, and `:domain` depends on nothing
-- [ ] Theme tokens and icons match the Figma Components section and frames (icons are Lucide stand-ins and toggle-off colour is a guess: re-check in ticket 12)
+- [ ] Theme tokens and icons match the Figma Components section and frames (spacing/radii tokens still inline in components; icons are Lucide stand-ins and toggle-off colour is a guess: re-check in ticket 12)
 - [x] Tab bar, button, status pill and toggle match their Figma variants
 - [x] Bottom navigation switches between the four placeholder tabs
 - [ ] Builds and launches on Android emulator, iOS simulator (with `DEVELOPER_DIR` set to Xcode) and macOS Desktop (iOS simulator and desktop verified; Android APK builds but was not run on an emulator)
