@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class SandvikColors(
     val black: Color = Color(0xFF111111),
+    val darkSurface: Color = Color(0xFF1C1C1C),
     val white: Color = Color(0xFFFFFFFF),
     val background: Color = Color(0xFFF4F4F2),
     val border: Color = Color(0xFFE3E3DF),

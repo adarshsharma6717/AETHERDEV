@@ -17,10 +17,12 @@ import org.jetbrains.compose.resources.Font
 
 @Immutable
 data class SandvikTypography(
+    val largeTitle: TextStyle,
     val title: TextStyle,
     val heading: TextStyle,
     val bodyLarge: TextStyle,
     val bodyStrong: TextStyle,
+    val bodyRegular: TextStyle,
     val body: TextStyle,
     val footnote: TextStyle,
     val footnoteStrong: TextStyle,
@@ -36,10 +38,12 @@ fun rememberInterFontFamily(): FontFamily = FontFamily(
 )
 
 fun sandvikTypography(fontFamily: FontFamily) = SandvikTypography(
+    largeTitle = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.5).sp),
     title = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.3).sp),
     heading = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.2).sp),
     bodyLarge = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = (-0.2).sp),
     bodyStrong = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+    bodyRegular = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 22.sp),
     body = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 20.sp),
     footnote = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
     footnoteStrong = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),

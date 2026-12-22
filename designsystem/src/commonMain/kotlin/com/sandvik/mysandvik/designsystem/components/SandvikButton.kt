@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
 
-enum class ButtonStyle { Primary, Dark, Secondary, Outline, Destructive }
+enum class ButtonStyle { Primary, Dark, Secondary, Outline, Destructive, OutlineOnDark }
 
 @Composable
 fun SandvikButton(
@@ -39,6 +39,10 @@ fun SandvikButton(
         ButtonStyle.Outline -> {
             background = colors.white; content = colors.black
             border = BorderStroke(1.dp, colors.border)
+        }
+        ButtonStyle.OutlineOnDark -> {
+            background = Color.Transparent; content = colors.white
+            border = BorderStroke(1.dp, colors.white)
         }
         ButtonStyle.Destructive -> {
             background = colors.white; content = colors.red

@@ -6,8 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Screens A1 to A5b match the Figma
-- [ ] Fake `AuthProvider` supports success and failure, and failure shows an error with retry
-- [ ] Fake `BiometricAuth` can be accepted or declined, and declining still lets the **User** in
-- [ ] **User** and **Account** entities and repositories live in `:domain` with mock implementations in `:data-mock`
-- [ ] ViewModel tests cover success, failure with retry, biometric accept and decline, and account selection
+- [x] Screens A1 to A5b match the Figma
+- [x] Fake `AuthProvider` supports success and failure, and failure shows an error with retry
+- [x] Fake `BiometricAuth` can be accepted or declined, and declining still lets the **User** in
+- [x] **User** and **Account** entities and repositories live in `:domain` with mock implementations in `:data-mock`
+- [x] ViewModel tests cover success, failure with retry, biometric accept and decline, and account selection
+
+**Caveats:** Lucide icons and the drawn SANDVIK logo are stand-ins (fidelity pass in ticket 12); Android was built (`assembleDebug`) but not run on an emulator; the error state is not in Figma (red text added); Create account, Continue as guest, Forgot password, Sign up and Contact support are no-ops; SSO reuses the credential sign-in.
