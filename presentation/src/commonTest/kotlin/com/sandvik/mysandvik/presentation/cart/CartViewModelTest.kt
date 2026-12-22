@@ -225,4 +225,37 @@ class CartViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf("p1"), cart.state.value.cart.lines.map { it.product.id })
     }
+
+    @Test
+    fun editsMadeWhileSubmittingAreIgnored() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        addFromShop(shop, "p1")
+        cart.onEvent(CartEvent.Review)
+        cart.onEvent(CartEvent.PlaceOrder)
+
+        cart.onEvent(CartEvent.Increase("p1"))
+        cart.onEvent(CartEvent.Remove("p1"))
+        advanceUntilIdle()
+
+        assertEquals(CartStep.OrderConfirmed, cart.state.value.step)
+        assertTrue(cart.state.value.cart.isEmpty)
+    }
+
+    @Test
+    fun switchingAccountDuringReviewReturnsToTheCart() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        addFromShop(shop, "p1")
+        cart.onEvent(CartEvent.Review)
+
+        world.selectAccount(1)
+        advanceUntilIdle()
+
+        assertEquals(CartStep.Cart, cart.state.value.step)
+    }
 }

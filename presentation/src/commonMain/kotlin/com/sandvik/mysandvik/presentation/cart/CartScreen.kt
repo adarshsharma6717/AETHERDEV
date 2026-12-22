@@ -140,7 +140,8 @@ private fun CartLineCard(line: CartLine, onEvent: (CartEvent) -> Unit) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(if (line.quantity > 1) SandvikIcon.Minus else SandvikIcon.Trash) { onEvent(CartEvent.Decrease(product.id)) }
+            if (line.quantity > 1) RoundIcon(SandvikIcon.Minus) { onEvent(CartEvent.Decrease(product.id)) }
+            else RoundIcon(SandvikIcon.Trash) { onEvent(CartEvent.Remove(product.id)) }
             BasicText(line.quantity.toString(), style = type.bodyStrong.copy(color = colors.black, textAlign = TextAlign.Center), modifier = Modifier.size(width = 24.dp, height = 20.dp))
             RoundIcon(SandvikIcon.Plus) { onEvent(CartEvent.Increase(product.id)) }
         }

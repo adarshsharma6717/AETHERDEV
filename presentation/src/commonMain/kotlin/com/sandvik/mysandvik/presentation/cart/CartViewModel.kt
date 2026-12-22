@@ -10,6 +10,7 @@ import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
 import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,7 +55,9 @@ class CartViewModel(
             observeCart().collect { cart ->
                 _state.update {
                     // An empty Cart has nothing to review, unless a confirmation is being shown.
-                    val step = if (cart.isEmpty && it.step == CartStep.Review && !it.isSubmitting) CartStep.Cart else it.step
+                    // A Review that no longer matches the Cart (emptied, or another Account selected) is abandoned.
+                    val stale = cart.isEmpty || cart.accountId != it.cart.accountId
+                    val step = if (stale && it.step == CartStep.Review && !it.isSubmitting) CartStep.Cart else it.step
                     it.copy(cart = cart, step = step)
                 }
             }
@@ -68,7 +71,7 @@ class CartViewModel(
         when (event) {
             is CartEvent.Increase -> adjustQuantity(event.productId, +1)
             is CartEvent.Decrease -> adjustQuantity(event.productId, -1)
-            is CartEvent.Remove -> viewModelScope.launch { removeFromCart(event.productId) }
+            is CartEvent.Remove -> if (!_state.value.isSubmitting) viewModelScope.launch { removeFromCart(event.productId) }
             CartEvent.Review -> _state.update {
                 if (it.step == CartStep.Cart && !it.cart.isEmpty) it.copy(step = CartStep.Review) else it
             }
@@ -82,6 +85,7 @@ class CartViewModel(
     }
 
     private fun adjustQuantity(productId: String, delta: Int) {
+        if (_state.value.isSubmitting) return
         viewModelScope.launch { changeQuantity(productId, delta) }
     }
 
@@ -90,7 +94,13 @@ class CartViewModel(
         if (current.step != CartStep.Review || current.isSubmitting) return
         _state.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
-            val reference = action()
+            val reference = try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
             _state.update {
                 if (reference == null) it.copy(isSubmitting = false, step = CartStep.Cart)
                 else it.copy(isSubmitting = false, step = confirmedStep, confirmationReference = reference)
