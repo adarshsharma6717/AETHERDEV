@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.sandvik.mysandvik.designsystem.components.SandvikIconImage
 import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
@@ -42,7 +43,7 @@ fun NotificationsContent(state: NotificationsState, onEvent: (NotificationsEvent
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     val language = state.language
-    Column(Modifier.fillMaxSize().background(colors.background)) {
+    Column(Modifier.fillMaxSize().background(colors.background).pointerInput(Unit) {}) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 58.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
