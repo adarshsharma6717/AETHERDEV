@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import com.sandvik.mysandvik.data.mock.account.InMemoryAccountRepository
 import com.sandvik.mysandvik.data.mock.auth.FakeBiometricAuth
 import com.sandvik.mysandvik.data.mock.auth.InMemoryUserRepository
@@ -60,6 +61,23 @@ class SignInViewModelTest {
         viewModel.onEvent(SignInEvent.CancelSignIn)
 
         assertEquals(SignInStep.Welcome, viewModel.state.value.step)
+    }
+
+    @Test
+    fun cancellingMidSignInDiscardsTheResult() = runTest {
+        val users = InMemoryUserRepository()
+        val viewModel = signInViewModel(users = users)
+        advanceUntilIdle()
+        viewModel.onEvent(SignInEvent.SignInClicked)
+        viewModel.onEvent(SignInEvent.SubmitCredentials)
+        runCurrent()
+
+        viewModel.onEvent(SignInEvent.CancelSignIn)
+        advanceUntilIdle()
+
+        assertEquals(SignInStep.Welcome, viewModel.state.value.step)
+        assertEquals(false, viewModel.state.value.isLoading)
+        assertEquals(null, users.currentUser.value)
     }
 
     @Test
