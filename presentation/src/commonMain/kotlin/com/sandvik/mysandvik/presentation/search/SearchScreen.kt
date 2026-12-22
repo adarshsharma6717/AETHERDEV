@@ -59,6 +59,7 @@ fun SearchContent(state: SearchState, onEvent: (SearchEvent) -> Unit, onClose: (
                 onValueChange = { onEvent(SearchEvent.QueryChanged(it)) },
                 placeholder = language.text(Str.SearchPartsMachines),
                 modifier = Modifier.weight(1f),
+                autoFocus = true,
             )
             BasicText(
                 language.text(Str.CancelAction),

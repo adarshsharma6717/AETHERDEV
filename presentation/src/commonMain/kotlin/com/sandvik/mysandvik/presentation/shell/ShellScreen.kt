@@ -12,7 +12,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
+import com.sandvik.mysandvik.presentation.home.HomeSheet
 import androidx.compose.runtime.collectAsState
 import com.sandvik.mysandvik.designsystem.components.SandvikTabBar
 import com.sandvik.mysandvik.designsystem.components.TabBarItem
@@ -45,6 +48,7 @@ private fun AppTab.toTabBarItem(language: Language) = when (this) {
     AppTab.More -> TabBarItem(language.text(Str.TabMore), SandvikIcon.More)
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ShellScreen(
     viewModel: ShellViewModel = koinViewModel(),
@@ -65,6 +69,7 @@ fun ShellScreen(
                         homeState,
                         homeViewModel::onEvent,
                         onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
+                        onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) },
                         onOpenSearch = { viewModel.onEvent(ShellEvent.OpenSearch) },
                     )
                     AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) }, viewModel = shopViewModel)
@@ -85,6 +90,10 @@ fun ShellScreen(
             )
         }
         HomeSheets(homeState, homeViewModel::onEvent)
+        BackHandler(enabled = homeState.sheet != HomeSheet.None) { homeViewModel.onEvent(HomeEvent.DismissSheet) }
+        BackHandler(enabled = state.notificationsOpen) { viewModel.onEvent(ShellEvent.CloseNotifications) }
+        BackHandler(enabled = state.searchOpen) { viewModel.onEvent(ShellEvent.CloseSearch) }
+        BackHandler(enabled = state.cartOpen) { viewModel.onEvent(ShellEvent.CloseCart) }
         if (state.notificationsOpen) {
             NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
         }

@@ -1,5 +1,6 @@
 package com.sandvik.mysandvik.designsystem.components
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -66,8 +67,13 @@ fun SandvikSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     containerColor: Color = SandvikTheme.colors.white,
+    autoFocus: Boolean = false,
 ) {
     val colors = SandvikTheme.colors
+    val focusRequester = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    if (autoFocus) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    }
     androidx.compose.foundation.layout.Row(
         modifier
             .fillMaxWidth()
@@ -88,7 +94,7 @@ fun SandvikSearchField(
                 singleLine = true,
                 textStyle = SandvikTheme.typography.bodyRegular.copy(color = colors.black),
                 cursorBrush = SolidColor(colors.blue),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
         }
     }

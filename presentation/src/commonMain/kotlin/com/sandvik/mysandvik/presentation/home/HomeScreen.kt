@@ -44,12 +44,12 @@ import com.sandvik.mysandvik.presentation.i18n.Str
 import com.sandvik.mysandvik.presentation.i18n.text
 
 @Composable
-fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit, onOpenSearch: () -> Unit) {
+fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit, onOpenCart: () -> Unit, onOpenSearch: () -> Unit) {
     val colors = SandvikTheme.colors
     val language = state.language
     val summary = state.summary
     Column(Modifier.fillMaxSize().background(colors.background)) {
-        HomeHeader(state, onEvent, onOpenNotifications)
+        HomeHeader(state, onEvent, onOpenNotifications, onOpenCart)
         if (summary != null) {
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 20.dp),
@@ -67,7 +67,7 @@ fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotificatio
 }
 
 @Composable
-private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit) {
+private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit, onOpenCart: () -> Unit) {
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     Row(
@@ -113,7 +113,7 @@ private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNot
             BasicText(state.language.code.uppercase(), style = type.footnoteStrong.copy(color = colors.black))
         }
         BadgedIconButton(SandvikIcon.Bell, state.unreadNotifications, onClick = onOpenNotifications)
-        BadgedIconButton(SandvikIcon.Cart, state.summary?.cartItems ?: 0)
+        BadgedIconButton(SandvikIcon.Cart, state.summary?.cartItems ?: 0, onClick = onOpenCart)
     }
 }
 

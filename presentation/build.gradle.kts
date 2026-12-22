@@ -20,6 +20,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.ui)
+            implementation(libs.compose.ui.backhandler)
             implementation(libs.lifecycle.viewmodel)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)

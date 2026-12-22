@@ -37,7 +37,8 @@ class SearchUseCase(
         return SearchResults(
             products = products,
             parts = allMachines.flatMap { fleet.parts(it.id) }
-                .filter { it.name.matches(term) || it.partNumber.matches(term) },
+                .filter { it.name.matches(term) || it.partNumber.matches(term) }
+                .distinctBy { it.partNumber },
             machines = allMachines.filter { it.name.matches(term) || it.model.matches(term) || it.serialNumber.matches(term) },
             manuals = allMachines.flatMap { fleet.manuals(it.id) }.filter { it.title.matches(term) },
         )
