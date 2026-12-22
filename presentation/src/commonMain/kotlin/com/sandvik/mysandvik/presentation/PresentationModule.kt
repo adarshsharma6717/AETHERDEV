@@ -13,7 +13,11 @@ import com.sandvik.mysandvik.domain.notifications.MarkAllNotificationsReadUseCas
 import com.sandvik.mysandvik.domain.notifications.MarkNotificationReadUseCase
 import com.sandvik.mysandvik.domain.notifications.ObserveNotificationsUseCase
 import com.sandvik.mysandvik.domain.notifications.PublishNotificationUseCase
+import com.sandvik.mysandvik.domain.shop.GetProductCategoriesUseCase
+import com.sandvik.mysandvik.domain.shop.GetProductUseCase
+import com.sandvik.mysandvik.domain.shop.GetProductsUseCase
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
+import com.sandvik.mysandvik.presentation.shop.ShopViewModel
 import com.sandvik.mysandvik.presentation.notifications.NotificationsViewModel
 import com.sandvik.mysandvik.presentation.shell.ShellViewModel
 import com.sandvik.mysandvik.presentation.signin.SignInViewModel
@@ -35,7 +39,11 @@ val presentationModule = module {
     factoryOf(::MarkNotificationReadUseCase)
     factoryOf(::MarkAllNotificationsReadUseCase)
     factoryOf(::PublishNotificationUseCase)
+    factoryOf(::GetProductCategoriesUseCase)
+    factoryOf(::GetProductsUseCase)
+    factoryOf(::GetProductUseCase)
     viewModelOf(::ShellViewModel)
+    viewModelOf(::ShopViewModel)
     viewModelOf(::NotificationsViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SignInViewModel)

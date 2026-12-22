@@ -94,6 +94,26 @@ enum class Str(vararg translations: String) {
         "{0} h ago", "il y a {0} h", "{0} h sitten", "{0} ч назад", "for {0} t siden",
         "vor {0} Std.", "för {0} tim sedan", "há {0} h", "{0} 小时前", "{0} godz. temu",
     ),
+    BrowseCategories(
+        "Browse categories", "Parcourir les catégories", "Selaa luokkia", "Категории", "Bla gjennom kategorier",
+        "Kategorien durchsuchen", "Bläddra bland kategorier", "Explorar categorias", "浏览分类", "Przeglądaj kategorie",
+    ),
+    ProductsCount(
+        "{0} products", "{0} produits", "{0} tuotetta", "Товаров: {0}", "{0} produkter",
+        "{0} Produkte", "{0} produkter", "{0} produtos", "{0} 件产品", "Produkty: {0}",
+    ),
+    PartNumber(
+        "Part number", "Référence", "Osanumero", "Артикул", "Delenummer",
+        "Teilenummer", "Artikelnummer", "Referência", "零件编号", "Numer części",
+    ),
+    Specifications(
+        "Specifications", "Caractéristiques", "Tekniset tiedot", "Характеристики", "Spesifikasjoner",
+        "Technische Daten", "Specifikationer", "Especificações", "规格", "Specyfikacja",
+    ),
+    AddToCart(
+        "Add to cart", "Ajouter au panier", "Lisää ostoskoriin", "В корзину", "Legg i handlekurv",
+        "In den Warenkorb", "Lägg i varukorg", "Adicionar ao carrinho", "加入购物车", "Dodaj do koszyka",
+    ),
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",
