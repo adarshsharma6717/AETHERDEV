@@ -10,6 +10,7 @@ import com.sandvik.mysandvik.domain.shop.GetProductsUseCase
 import com.sandvik.mysandvik.domain.shop.Product
 import com.sandvik.mysandvik.domain.shop.ProductCategory
 import com.sandvik.mysandvik.domain.shop.ProductCategorySummary
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +43,7 @@ class ShopViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(ShopState(language = observeLanguage().value))
     val state: StateFlow<ShopState> = _state.asStateFlow()
+    private var loadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -57,30 +59,41 @@ class ShopViewModel(
         when (event) {
             is ShopEvent.OpenCategory -> openCategory(event.id)
             is ShopEvent.OpenProduct -> openProduct(event.id)
-            ShopEvent.Back -> _state.update {
-                when (it.step) {
-                    ShopScreenStep.Detail -> it.copy(step = ShopScreenStep.Products, product = null)
-                    ShopScreenStep.Products -> it.copy(step = ShopScreenStep.Categories, openCategory = null, products = emptyList())
-                    ShopScreenStep.Categories -> it
-                }
+            ShopEvent.Back -> back()
+        }
+    }
+
+    private fun back() {
+        loadJob?.cancel()
+        _state.update {
+            when (it.step) {
+                ShopScreenStep.Detail -> it.copy(step = ShopScreenStep.Products, product = null, isLoading = false)
+                ShopScreenStep.Products ->
+                    it.copy(step = ShopScreenStep.Categories, openCategory = null, products = emptyList(), isLoading = false)
+                ShopScreenStep.Categories -> it
             }
         }
     }
 
     private fun openCategory(id: String) {
         val category = _state.value.categories.firstOrNull { it.category.id == id }?.category ?: return
+        loadJob?.cancel()
         _state.update { it.copy(step = ShopScreenStep.Products, openCategory = category, products = emptyList(), isLoading = true) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val products = getProducts(id)
-            _state.update { if (it.openCategory == category) it.copy(products = products, isLoading = false) else it }
+            _state.update { it.copy(products = products, isLoading = false) }
         }
     }
 
     private fun openProduct(id: String) {
+        loadJob?.cancel()
         _state.update { it.copy(step = ShopScreenStep.Detail, product = null, isLoading = true) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val product = getProduct(id)
-            _state.update { if (it.step == ShopScreenStep.Detail) it.copy(product = product, isLoading = false) else it }
+            _state.update {
+                if (product == null) it.copy(step = ShopScreenStep.Products, isLoading = false)
+                else it.copy(product = product, isLoading = false)
+            }
         }
     }
 }

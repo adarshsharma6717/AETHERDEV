@@ -104,6 +104,36 @@ class ShopViewModelTest {
     }
 
     @Test
+    fun aSlowProductLoadCannotOverwriteALaterOne() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(ShopEvent.OpenCategory(viewModel.state.value.categories.first().category.id))
+        advanceUntilIdle()
+        val (first, second) = viewModel.state.value.products
+
+        viewModel.onEvent(ShopEvent.OpenProduct(first.id))
+        viewModel.onEvent(ShopEvent.Back)
+        viewModel.onEvent(ShopEvent.OpenProduct(second.id))
+        advanceUntilIdle()
+
+        assertEquals(second.id, viewModel.state.value.product?.id)
+        assertEquals(false, viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun backDuringALoadStopsTheLoading() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(ShopEvent.OpenCategory(viewModel.state.value.categories.first().category.id))
+        viewModel.onEvent(ShopEvent.Back)
+        advanceUntilIdle()
+
+        assertEquals(ShopScreenStep.Categories, viewModel.state.value.step)
+        assertEquals(false, viewModel.state.value.isLoading)
+    }
+
+    @Test
     fun followsTheSelectedLanguage() = runTest {
         val viewModel = shopViewModel()
         languages.select(Language.Swedish)
