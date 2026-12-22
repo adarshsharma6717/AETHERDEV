@@ -62,13 +62,18 @@ class PlaceOrderUseCase(
     }
 }
 
-/** Submits a Quote Request for the selected Account's Cart and empties the Cart. Returns null when the Cart is empty. */
+/**
+ * Submits a Quote Request for the selected Account's Cart and empties the Cart. Returns null, leaving the Cart
+ * untouched, when the Cart is empty or the device is offline: a quote needs the server, unlike an Order it is not queued.
+ */
 class SubmitQuoteRequestUseCase(
     private val accounts: AccountRepository,
     private val carts: CartRepository,
     private val quotes: QuoteRequestRepository,
+    private val connectivity: ConnectivityMonitor,
 ) {
     suspend operator fun invoke(): QuoteRequest? {
+        if (!connectivity.isOnline.value) return null
         val account = accounts.currentAccount.value ?: return null
         val lines = carts.snapshot(account.id).lines.ifEmpty { return null }
         val quote = quotes.submit(account.id, lines)

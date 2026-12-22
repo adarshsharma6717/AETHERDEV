@@ -216,6 +216,11 @@ enum class Str(vararg translations: String) {
         "Bestillingen din {0} sendes når du er online igjen.", "Ihre Bestellung {0} wird gesendet, sobald Sie wieder online sind.", "Din beställning {0} skickas när du är online igen.", "A sua encomenda {0} será enviada quando voltar a estar online.",
         "您的订单 {0} 将在恢复联网后发送。", "Twoje zamówienie {0} zostanie wysłane po odzyskaniu połączenia.",
     ),
+    QuoteNeedsConnection(
+        "Quote Requests need a connection. Go online to request a quote.", "Les demandes de devis nécessitent une connexion. Reconnectez-vous pour en demander un.", "Tarjouspyynnöt vaativat yhteyden. Siirry online-tilaan pyytääksesi tarjousta.", "Для запроса предложения нужна связь. Подключитесь к сети, чтобы запросить предложение.",
+        "Tilbudsforespørsler krever tilkobling. Gå online for å be om tilbud.", "Angebotsanfragen benötigen eine Verbindung. Gehen Sie online, um ein Angebot anzufragen.", "Offertförfrågningar kräver anslutning. Gå online för att begära en offert.", "Os pedidos de cotação precisam de ligação. Fique online para pedir uma cotação.",
+        "报价请求需要网络连接。请联网后再请求报价。", "Zapytania ofertowe wymagają połączenia. Połącz się z internetem, aby poprosić o wycenę.",
+    ),
     OfflineBanner(
         "You're offline. Showing saved data.", "Vous êtes hors ligne. Données enregistrées affichées.", "Olet offline-tilassa. Näytetään tallennetut tiedot.", "Нет связи. Показаны сохранённые данные.",
         "Du er frakoblet. Viser lagrede data.", "Sie sind offline. Gespeicherte Daten werden angezeigt.", "Du är offline. Visar sparad data.", "Está offline. A mostrar dados guardados.",

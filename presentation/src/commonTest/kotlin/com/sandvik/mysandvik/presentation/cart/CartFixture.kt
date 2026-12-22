@@ -62,7 +62,8 @@ class CartWorld {
         changeQuantity = ChangeCartQuantityUseCase(accounts, carts),
         removeFromCart = RemoveFromCartUseCase(accounts, carts),
         placeOrder = PlaceOrderUseCase(accounts, carts, orders, connectivity, pendingOrders),
-        submitQuoteRequest = SubmitQuoteRequestUseCase(accounts, carts, quotes),
+        submitQuoteRequest = SubmitQuoteRequestUseCase(accounts, carts, quotes, connectivity),
+        observeConnectivity = ObserveConnectivityUseCase(connectivity),
         observeLanguage = ObserveLanguageUseCase(languages),
     )
 

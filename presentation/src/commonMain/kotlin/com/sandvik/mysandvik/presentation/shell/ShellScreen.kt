@@ -62,7 +62,6 @@ fun ShellScreen(
     val tabs = AppTab.entries
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
-            if (!state.isOnline) OfflineBanner(state.language)
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when (state.selectedTab) {
                     AppTab.Home -> HomeScreen(
@@ -114,14 +113,16 @@ fun ShellScreen(
         if (state.cartOpen) {
             CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
         }
+        if (!state.isOnline) OfflineBanner(state.language, Modifier.align(Alignment.TopCenter))
     }
 }
 
+/** Drawn over the screens' status-bar gap so it neither shifts them nor hides behind overlays. */
 @Composable
-private fun OfflineBanner(language: Language) {
+private fun OfflineBanner(language: Language, modifier: Modifier = Modifier) {
     val colors = SandvikTheme.colors
     Box(
-        Modifier.fillMaxWidth().background(colors.darkSurface).padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 8.dp),
+        modifier.fillMaxWidth().background(colors.darkSurface).padding(start = 16.dp, end = 16.dp, top = 36.dp, bottom = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(

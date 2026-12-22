@@ -6,6 +6,7 @@ import com.sandvik.mysandvik.domain.account.Account
 import com.sandvik.mysandvik.domain.account.GetAccountsUseCase
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.account.SelectAccountUseCase
+import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
 import com.sandvik.mysandvik.domain.home.HomeSummary
 import com.sandvik.mysandvik.domain.language.Language
@@ -27,6 +28,7 @@ data class HomeState(
     val summary: HomeSummary? = null,
     val language: Language = Language.English,
     val unreadNotifications: Int = 0,
+    val cartItemCount: Int = 0,
     val sheet: HomeSheet = HomeSheet.None,
     val accounts: List<Account> = emptyList(),
     val accountQuery: String = "",
@@ -53,6 +55,7 @@ class HomeViewModel(
     observeLanguage: ObserveLanguageUseCase,
     private val setLanguage: SetLanguageUseCase,
     observeNotifications: ObserveNotificationsUseCase,
+    observeCart: ObserveCartUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         HomeState(
@@ -72,6 +75,9 @@ class HomeViewModel(
                     _state.update { it.copy(summary = summary) }
                 }
             }
+        }
+        viewModelScope.launch {
+            observeCart().collect { cart -> _state.update { it.copy(cartItemCount = cart.itemCount) } }
         }
         viewModelScope.launch {
             observeNotifications().collect { list ->

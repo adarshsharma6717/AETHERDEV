@@ -21,7 +21,6 @@ class InMemoryHomeRepository(private val latencyMillis: Long = 200) : HomeReposi
         val SOUTH_DEEP = HomeSummary(
             userFirstName = "Anna",
             offlineSyncedMinutesAgo = 5,
-            cartItems = 2,
             fleet = FleetOverview(activePercent = 71, inactivePercent = 22, onOrderPercent = 6),
             recentOrders = listOf(
                 RecentOrder("Order 4500229871", "2 lines · 29,467.66 ZAR", RecentOrderStatus.Shipped, isQuoteRequest = false),
@@ -34,7 +33,6 @@ class InMemoryHomeRepository(private val latencyMillis: Long = 200) : HomeReposi
         val MPONENG = HomeSummary(
             userFirstName = "Anna",
             offlineSyncedMinutesAgo = 5,
-            cartItems = 0,
             fleet = FleetOverview(activePercent = 64, inactivePercent = 28, onOrderPercent = 8),
             recentOrders = listOf(
                 RecentOrder("Order 4500231504", "4 lines · 61,120.00 ZAR", RecentOrderStatus.Shipped, isQuoteRequest = false),

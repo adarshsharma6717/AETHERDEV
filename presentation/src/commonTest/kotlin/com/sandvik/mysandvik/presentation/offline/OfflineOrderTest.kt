@@ -130,4 +130,26 @@ class OfflineOrderTest {
 
         assertEquals(before, world.notifications.notifications.value.size)
     }
+
+    @Test
+    fun aQuoteRequestIsRefusedOfflineAndKeepsTheCart() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        shop.onEvent(ShopEvent.ShowProduct("p1"))
+        advanceUntilIdle()
+        shop.onEvent(ShopEvent.AddToCart)
+        advanceUntilIdle()
+        world.connectivity.setOnline(false)
+        advanceUntilIdle()
+        assertEquals(false, cart.state.value.isOnline)
+
+        cart.onEvent(CartEvent.Review)
+        cart.onEvent(CartEvent.RequestQuote)
+        advanceUntilIdle()
+
+        assertEquals(CartStep.Cart, cart.state.value.step)
+        assertEquals(false, cart.state.value.cart.isEmpty)
+    }
 }

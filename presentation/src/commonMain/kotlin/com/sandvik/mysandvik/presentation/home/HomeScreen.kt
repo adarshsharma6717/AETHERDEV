@@ -113,7 +113,7 @@ private fun HomeHeader(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNot
             BasicText(state.language.code.uppercase(), style = type.footnoteStrong.copy(color = colors.black))
         }
         BadgedIconButton(SandvikIcon.Bell, state.unreadNotifications, onClick = onOpenNotifications)
-        BadgedIconButton(SandvikIcon.Cart, state.summary?.cartItems ?: 0, onClick = onOpenCart)
+        BadgedIconButton(SandvikIcon.Cart, state.cartItemCount, onClick = onOpenCart)
     }
 }
 

@@ -9,6 +9,7 @@ import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
 import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
 import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
 import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
+import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import kotlinx.coroutines.CancellationException
@@ -28,6 +29,7 @@ data class CartState(
     val confirmationReference: String? = null,
     val confirmationPending: Boolean = false,
     val language: Language = Language.English,
+    val isOnline: Boolean = true,
 )
 
 sealed interface CartEvent {
@@ -50,8 +52,11 @@ class CartViewModel(
     private val placeOrder: PlaceOrderUseCase,
     private val submitQuoteRequest: SubmitQuoteRequestUseCase,
     observeLanguage: ObserveLanguageUseCase,
+    observeConnectivity: ObserveConnectivityUseCase,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CartState(language = observeLanguage().value))
+    private val _state = MutableStateFlow(
+        CartState(language = observeLanguage().value, isOnline = observeConnectivity().value),
+    )
     val state: StateFlow<CartState> = _state.asStateFlow()
 
     init {
@@ -65,6 +70,9 @@ class CartViewModel(
                     it.copy(cart = cart, step = step)
                 }
             }
+        }
+        viewModelScope.launch {
+            observeConnectivity().collect { online -> _state.update { it.copy(isOnline = online) } }
         }
         viewModelScope.launch {
             observeLanguage().collect { language -> _state.update { it.copy(language = language) } }

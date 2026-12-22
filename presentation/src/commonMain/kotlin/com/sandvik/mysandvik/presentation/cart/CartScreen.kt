@@ -199,7 +199,11 @@ private fun ColumnScope.Review(state: CartState, onEvent: (CartEvent) -> Unit) {
             BasicText("…", style = type.heading.copy(color = colors.textSecondary), modifier = Modifier.fillMaxWidth())
         } else {
             SandvikButton(language.text(Str.PlaceOrder), onClick = { onEvent(CartEvent.PlaceOrder) })
-            SandvikButton(language.text(Str.RequestQuote), onClick = { onEvent(CartEvent.RequestQuote) }, style = ButtonStyle.Outline)
+            if (state.isOnline) {
+                SandvikButton(language.text(Str.RequestQuote), onClick = { onEvent(CartEvent.RequestQuote) }, style = ButtonStyle.Outline)
+            } else {
+                BasicText(language.text(Str.QuoteNeedsConnection), style = type.footnote.copy(color = colors.textSecondary), modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
