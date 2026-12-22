@@ -91,6 +91,21 @@ class ShopViewModelTest {
     }
 
     @Test
+    fun aProductShownFromOutsideTheShopGoesBackToTheCategories() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(ShopEvent.OpenCategory(viewModel.state.value.categories.first().category.id))
+        advanceUntilIdle()
+
+        viewModel.onEvent(ShopEvent.ShowProduct("f2"))
+        advanceUntilIdle()
+        assertEquals("f2", viewModel.state.value.product?.id)
+
+        viewModel.onEvent(ShopEvent.Back)
+        assertEquals(ShopScreenStep.Categories, viewModel.state.value.step)
+    }
+
+    @Test
     fun aSlowProductLoadCannotOverwriteALaterOne() = runTest {
         val viewModel = shopViewModel()
         advanceUntilIdle()

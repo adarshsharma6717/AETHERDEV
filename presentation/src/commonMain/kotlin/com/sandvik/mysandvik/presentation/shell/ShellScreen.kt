@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +20,15 @@ import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.presentation.cart.CartScreen
+import com.sandvik.mysandvik.presentation.fleet.FleetEvent
 import com.sandvik.mysandvik.presentation.fleet.FleetScreen
+import com.sandvik.mysandvik.presentation.fleet.FleetViewModel
+import com.sandvik.mysandvik.presentation.more.MoreScreen
+import com.sandvik.mysandvik.presentation.search.SearchScreen
+import com.sandvik.mysandvik.presentation.search.SearchTarget
+import com.sandvik.mysandvik.presentation.shop.ShopEvent
+import com.sandvik.mysandvik.presentation.shop.ShopViewModel
+import com.sandvik.mysandvik.presentation.home.HomeEvent
 import com.sandvik.mysandvik.presentation.home.HomeScreen
 import com.sandvik.mysandvik.presentation.home.HomeSheets
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
@@ -38,24 +49,32 @@ private fun AppTab.toTabBarItem(language: Language) = when (this) {
 fun ShellScreen(
     viewModel: ShellViewModel = koinViewModel(),
     homeViewModel: HomeViewModel = koinViewModel(),
+    shopViewModel: ShopViewModel = koinViewModel(),
+    fleetViewModel: FleetViewModel = koinViewModel(),
+    onSignOut: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val homeState by homeViewModel.state.collectAsState()
     val tabs = AppTab.entries
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
+            if (!state.isOnline) OfflineBanner(state.language)
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when (state.selectedTab) {
                     AppTab.Home -> HomeScreen(
                         homeState,
                         homeViewModel::onEvent,
                         onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
+                        onOpenSearch = { viewModel.onEvent(ShellEvent.OpenSearch) },
                     )
-                    AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) })
-                    AppTab.Fleet -> FleetScreen()
-                    else -> BasicText(
-                        text = state.selectedTab.toTabBarItem(state.language).label,
-                        style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),
+                    AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) }, viewModel = shopViewModel)
+                    AppTab.Fleet -> FleetScreen(fleetViewModel)
+                    AppTab.More -> MoreScreen(
+                        onOpenLanguage = { homeViewModel.onEvent(HomeEvent.OpenLanguageSheet) },
+                        onSignOut = {
+                            viewModel.onEvent(ShellEvent.TabSelected(AppTab.Home))
+                            onSignOut()
+                        },
                     )
                 }
             }
@@ -69,8 +88,36 @@ fun ShellScreen(
         if (state.notificationsOpen) {
             NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
         }
+        if (state.searchOpen) {
+            SearchScreen(
+                onClose = { viewModel.onEvent(ShellEvent.CloseSearch) },
+                onOpen = { target ->
+                    when (target) {
+                        is SearchTarget.Product -> shopViewModel.onEvent(ShopEvent.ShowProduct(target.id))
+                        is SearchTarget.Machine -> fleetViewModel.onEvent(FleetEvent.OpenMachine(target.id))
+                        is SearchTarget.Manual -> fleetViewModel.onEvent(FleetEvent.ShowManual(target.machineId, target.id))
+                        is SearchTarget.Part -> fleetViewModel.onEvent(FleetEvent.ShowPart(target.machineId, target.id))
+                    }
+                    viewModel.onEvent(ShellEvent.OpenSearchResult(target))
+                },
+            )
+        }
         if (state.cartOpen) {
             CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
         }
+    }
+}
+
+@Composable
+private fun OfflineBanner(language: Language) {
+    val colors = SandvikTheme.colors
+    Box(
+        Modifier.fillMaxWidth().background(colors.darkSurface).padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            language.text(Str.OfflineBanner),
+            style = SandvikTheme.typography.footnoteStrong.copy(color = colors.white, textAlign = TextAlign.Center),
+        )
     }
 }

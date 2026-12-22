@@ -1,6 +1,7 @@
 package com.sandvik.mysandvik.domain.cart
 
 import com.sandvik.mysandvik.domain.account.AccountRepository
+import com.sandvik.mysandvik.domain.connectivity.ConnectivityMonitor
 import com.sandvik.mysandvik.domain.shop.Product
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -37,18 +38,27 @@ class RemoveFromCartUseCase(private val accounts: AccountRepository, private val
     }
 }
 
-/** Places an Order for the selected Account's Cart and empties the Cart. Returns null when there is nothing to order. */
+/**
+ * Places an Order for the selected Account's Cart and empties the Cart. While offline the Order is saved as a
+ * Pending Order instead. Returns null when there is nothing to order.
+ */
 class PlaceOrderUseCase(
     private val accounts: AccountRepository,
     private val carts: CartRepository,
     private val orders: OrderRepository,
+    private val connectivity: ConnectivityMonitor,
+    private val pendingOrders: PendingOrderRepository,
 ) {
-    suspend operator fun invoke(): Order? {
+    suspend operator fun invoke(): OrderPlacement? {
         val account = accounts.currentAccount.value ?: return null
         val lines = carts.snapshot(account.id).lines.ifEmpty { return null }
-        val order = orders.place(account.id, lines)
+        val placement = if (connectivity.isOnline.value) {
+            OrderPlacement.Sent(orders.place(account.id, lines))
+        } else {
+            OrderPlacement.Pending(pendingOrders.save(account.id, lines))
+        }
         carts.clear(account.id)
-        return order
+        return placement
     }
 }
 

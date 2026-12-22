@@ -6,6 +6,8 @@ import com.sandvik.mysandvik.data.mock.auth.FakeBiometricAuth
 import com.sandvik.mysandvik.data.mock.auth.InMemoryUserRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryCartRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryOrderRepository
+import com.sandvik.mysandvik.data.mock.cart.InMemoryPendingOrderRepository
+import com.sandvik.mysandvik.data.mock.connectivity.FakeConnectivityMonitor
 import com.sandvik.mysandvik.data.mock.cart.InMemoryQuoteRequestRepository
 import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.home.InMemoryHomeRepository
@@ -18,7 +20,10 @@ import com.sandvik.mysandvik.domain.auth.BiometricAuth
 import com.sandvik.mysandvik.domain.auth.UserRepository
 import com.sandvik.mysandvik.domain.cart.CartRepository
 import com.sandvik.mysandvik.domain.cart.OrderRepository
+import com.sandvik.mysandvik.domain.cart.PendingOrderRepository
 import com.sandvik.mysandvik.domain.cart.QuoteRequestRepository
+import com.sandvik.mysandvik.domain.connectivity.ConnectivityMonitor
+import com.sandvik.mysandvik.domain.connectivity.ConnectivitySimulator
 import com.sandvik.mysandvik.domain.fleet.FleetRepository
 import com.sandvik.mysandvik.domain.home.HomeRepository
 import com.sandvik.mysandvik.domain.language.LanguageRepository
@@ -39,6 +44,10 @@ val mockDataModule = module {
     single<FleetRepository> { InMemoryFleetRepository() }
     single<CartRepository> { InMemoryCartRepository() }
     single<OrderRepository> { InMemoryOrderRepository() }
+    single<PendingOrderRepository> { InMemoryPendingOrderRepository() }
+    single { FakeConnectivityMonitor() }
+    single<ConnectivityMonitor> { get<FakeConnectivityMonitor>() }
+    single<ConnectivitySimulator> { get<FakeConnectivityMonitor>() }
     single<QuoteRequestRepository> { InMemoryQuoteRequestRepository() }
     single { InMemoryNotificationRepository() }
     single<NotificationRepository> { get<InMemoryNotificationRepository>() }

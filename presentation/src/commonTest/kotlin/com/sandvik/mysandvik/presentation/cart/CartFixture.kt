@@ -3,6 +3,21 @@ package com.sandvik.mysandvik.presentation.cart
 import com.sandvik.mysandvik.data.mock.account.InMemoryAccountRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryCartRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryOrderRepository
+import com.sandvik.mysandvik.data.mock.cart.InMemoryPendingOrderRepository
+import com.sandvik.mysandvik.data.mock.connectivity.FakeConnectivityMonitor
+import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
+import com.sandvik.mysandvik.data.mock.notifications.InMemoryNotificationRepository
+import com.sandvik.mysandvik.domain.auth.ObserveCurrentUserUseCase
+import com.sandvik.mysandvik.domain.cart.ObservePendingOrdersUseCase
+import com.sandvik.mysandvik.domain.cart.SendPendingOrdersUseCase
+import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
+import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
+import com.sandvik.mysandvik.domain.connectivity.SetConnectivityUseCase
+import com.sandvik.mysandvik.domain.search.SearchUseCase
+import com.sandvik.mysandvik.data.mock.auth.InMemoryUserRepository
+import com.sandvik.mysandvik.presentation.more.MoreViewModel
+import com.sandvik.mysandvik.presentation.search.SearchViewModel
+import com.sandvik.mysandvik.presentation.shell.ShellViewModel
 import com.sandvik.mysandvik.data.mock.cart.InMemoryQuoteRequestRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
 import com.sandvik.mysandvik.data.mock.shop.InMemoryShopRepository
@@ -25,6 +40,11 @@ class CartWorld {
     val languages = InMemoryLanguageRepository()
     private val shop = InMemoryShopRepository()
     private val carts = InMemoryCartRepository()
+    val users = InMemoryUserRepository()
+    val connectivity = FakeConnectivityMonitor()
+    val pendingOrders = InMemoryPendingOrderRepository()
+    val notifications = InMemoryNotificationRepository()
+    private val fleet = InMemoryFleetRepository()
     private val orders = InMemoryOrderRepository()
     private val quotes = InMemoryQuoteRequestRepository()
 
@@ -41,8 +61,28 @@ class CartWorld {
         observeCart = ObserveCartUseCase(accounts, carts),
         changeQuantity = ChangeCartQuantityUseCase(accounts, carts),
         removeFromCart = RemoveFromCartUseCase(accounts, carts),
-        placeOrder = PlaceOrderUseCase(accounts, carts, orders),
+        placeOrder = PlaceOrderUseCase(accounts, carts, orders, connectivity, pendingOrders),
         submitQuoteRequest = SubmitQuoteRequestUseCase(accounts, carts, quotes),
+        observeLanguage = ObserveLanguageUseCase(languages),
+    )
+
+    fun shellViewModel() = ShellViewModel(
+        observeLanguage = ObserveLanguageUseCase(languages),
+        observeConnectivity = ObserveConnectivityUseCase(connectivity),
+        sendPendingOrders = SendPendingOrdersUseCase(pendingOrders, orders, notifications),
+    )
+
+    fun moreViewModel() = MoreViewModel(
+        observeUser = ObserveCurrentUserUseCase(users),
+        observeAccount = ObserveCurrentAccountUseCase(accounts),
+        observeConnectivity = ObserveConnectivityUseCase(connectivity),
+        observePendingOrders = ObservePendingOrdersUseCase(pendingOrders),
+        setConnectivity = SetConnectivityUseCase(connectivity),
+        observeLanguage = ObserveLanguageUseCase(languages),
+    )
+
+    fun searchViewModel() = SearchViewModel(
+        search = SearchUseCase(accounts, shop, fleet),
         observeLanguage = ObserveLanguageUseCase(languages),
     )
 

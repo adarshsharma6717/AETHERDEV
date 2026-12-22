@@ -44,7 +44,7 @@ import com.sandvik.mysandvik.presentation.i18n.Str
 import com.sandvik.mysandvik.presentation.i18n.text
 
 @Composable
-fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit) {
+fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotifications: () -> Unit, onOpenSearch: () -> Unit) {
     val colors = SandvikTheme.colors
     val language = state.language
     val summary = state.summary
@@ -56,7 +56,7 @@ fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotificatio
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Greeting(summary, language)
-                SearchEntry(language)
+                SearchEntry(language, onOpenSearch)
                 QuickActions(language)
                 FleetOverviewCard(summary, language)
                 RecentOrdersCard(summary, language)
@@ -160,10 +160,10 @@ private fun Greeting(summary: HomeSummary, language: Language) {
 }
 
 @Composable
-private fun SearchEntry(language: Language) {
+private fun SearchEntry(language: Language, onClick: () -> Unit) {
     val colors = SandvikTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(44.dp).background(colors.white, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp)).background(colors.white).clickable(onClick = onClick).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

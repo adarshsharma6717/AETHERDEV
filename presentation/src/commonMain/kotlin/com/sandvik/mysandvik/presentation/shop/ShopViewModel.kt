@@ -35,6 +35,8 @@ data class ShopState(
 sealed interface ShopEvent {
     data class OpenCategory(val id: String) : ShopEvent
     data class OpenProduct(val id: String) : ShopEvent
+    /** Opens a Product from outside the Shop, such as a search result; Back then returns to the categories. */
+    data class ShowProduct(val id: String) : ShopEvent
     data object AddToCart : ShopEvent
     data object Back : ShopEvent
 }
@@ -68,6 +70,10 @@ class ShopViewModel(
         when (event) {
             is ShopEvent.OpenCategory -> openCategory(event.id)
             is ShopEvent.OpenProduct -> openProduct(event.id)
+            is ShopEvent.ShowProduct -> {
+                _state.update { it.copy(openCategory = null, products = emptyList()) }
+                openProduct(event.id)
+            }
             ShopEvent.AddToCart -> _state.value.product?.let { product -> viewModelScope.launch { addToCart(product) } }
             ShopEvent.Back -> back()
         }
@@ -77,7 +83,12 @@ class ShopViewModel(
         loadJob?.cancel()
         _state.update {
             when (it.step) {
-                ShopScreenStep.Detail -> it.copy(step = ShopScreenStep.Products, product = null, isLoading = false)
+                // A Product opened directly (for example from search) has no category list to return to.
+                ShopScreenStep.Detail -> it.copy(
+                    step = if (it.openCategory == null) ShopScreenStep.Categories else ShopScreenStep.Products,
+                    product = null,
+                    isLoading = false,
+                )
                 ShopScreenStep.Products ->
                     it.copy(step = ShopScreenStep.Categories, openCategory = null, products = emptyList(), isLoading = false)
                 ShopScreenStep.Categories -> it
@@ -101,7 +112,7 @@ class ShopViewModel(
         loadJob = viewModelScope.launch {
             val product = getProduct(id)
             _state.update {
-                if (product == null) it.copy(step = ShopScreenStep.Products, isLoading = false)
+                if (product == null) it.copy(step = if (it.openCategory == null) ShopScreenStep.Categories else ShopScreenStep.Products, isLoading = false)
                 else it.copy(product = product, isLoading = false)
             }
         }

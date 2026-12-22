@@ -59,8 +59,11 @@ fun CartContent(state: CartState, onEvent: (CartEvent) -> Unit, onClose: () -> U
                 Review(state, onEvent)
             }
             CartStep.OrderConfirmed -> Confirmation(
-                language.text(Str.OrderPlacedTitle),
-                language.text(Str.OrderPlacedMessage, state.confirmationReference.orEmpty()),
+                language.text(if (state.confirmationPending) Str.OrderSavedTitle else Str.OrderPlacedTitle),
+                language.text(
+                    if (state.confirmationPending) Str.OrderSavedMessage else Str.OrderPlacedMessage,
+                    state.confirmationReference.orEmpty(),
+                ),
                 language.text(Str.BackToShop),
             ) { onEvent(CartEvent.Done); onClose() }
             CartStep.QuoteConfirmed -> Confirmation(

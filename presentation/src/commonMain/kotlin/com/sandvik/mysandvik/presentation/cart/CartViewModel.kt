@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sandvik.mysandvik.domain.cart.Cart
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
+import com.sandvik.mysandvik.domain.cart.OrderPlacement
 import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
 import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
 import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
@@ -25,6 +26,7 @@ data class CartState(
     val cart: Cart = Cart(accountId = ""),
     val isSubmitting: Boolean = false,
     val confirmationReference: String? = null,
+    val confirmationPending: Boolean = false,
     val language: Language = Language.English,
 )
 
@@ -38,6 +40,8 @@ sealed interface CartEvent {
     data object RequestQuote : CartEvent
     data object Done : CartEvent
 }
+
+private class Submitted(val reference: String, val pending: Boolean = false)
 
 class CartViewModel(
     observeCart: ObserveCartUseCase,
@@ -78,9 +82,9 @@ class CartViewModel(
             CartEvent.BackToCart -> _state.update {
                 if (it.step == CartStep.Review && !it.isSubmitting) it.copy(step = CartStep.Cart) else it
             }
-            CartEvent.PlaceOrder -> submit(CartStep.OrderConfirmed) { placeOrder()?.reference }
-            CartEvent.RequestQuote -> submit(CartStep.QuoteConfirmed) { submitQuoteRequest()?.reference }
-            CartEvent.Done -> _state.update { it.copy(step = CartStep.Cart, confirmationReference = null) }
+            CartEvent.PlaceOrder -> submit(CartStep.OrderConfirmed) { placeOrder()?.let { Submitted(it.reference, it is OrderPlacement.Pending) } }
+            CartEvent.RequestQuote -> submit(CartStep.QuoteConfirmed) { submitQuoteRequest()?.let { Submitted(it.reference) } }
+            CartEvent.Done -> _state.update { it.copy(step = CartStep.Cart, confirmationReference = null, confirmationPending = false) }
         }
     }
 
@@ -89,12 +93,12 @@ class CartViewModel(
         viewModelScope.launch { changeQuantity(productId, delta) }
     }
 
-    private fun submit(confirmedStep: CartStep, action: suspend () -> String?) {
+    private fun submit(confirmedStep: CartStep, action: suspend () -> Submitted?) {
         val current = _state.value
         if (current.step != CartStep.Review || current.isSubmitting) return
         _state.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
-            val reference = try {
+            val submitted = try {
                 action()
             } catch (e: CancellationException) {
                 throw e
@@ -102,8 +106,13 @@ class CartViewModel(
                 null
             }
             _state.update {
-                if (reference == null) it.copy(isSubmitting = false, step = CartStep.Cart)
-                else it.copy(isSubmitting = false, step = confirmedStep, confirmationReference = reference)
+                if (submitted == null) it.copy(isSubmitting = false, step = CartStep.Cart)
+                else it.copy(
+                    isSubmitting = false,
+                    step = confirmedStep,
+                    confirmationReference = submitted.reference,
+                    confirmationPending = submitted.pending,
+                )
             }
         }
     }

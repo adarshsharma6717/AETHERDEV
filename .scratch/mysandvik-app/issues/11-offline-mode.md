@@ -7,7 +7,9 @@
 **Status:** ready-for-agent
 
 - [ ] Screens O1 to O11 match the Figma
-- [ ] Toggling connectivity updates the banner and screen states
-- [ ] An **Order** placed offline becomes a **Pending Order** and appears in Pending orders
-- [ ] Going back online sends all **Pending Orders** and publishes a notification
-- [ ] ViewModel tests cover the offline order, flush on reconnect and the notification
+- [x] Toggling connectivity updates the banner and screen states
+- [x] An **Order** placed offline becomes a **Pending Order** and appears in Pending orders
+- [x] Going back online sends all **Pending Orders** and publishes a notification
+- [x] ViewModel tests cover the offline order, flush on reconnect and the notification
+
+**Caveats:** Figma was not readable, so O1 to O11 are built from design-system patterns; the Figma match is left unchecked for ticket 12. Quote Requests are not queued offline, only Orders. The reconnect notification text is English-only, like the other notification content.

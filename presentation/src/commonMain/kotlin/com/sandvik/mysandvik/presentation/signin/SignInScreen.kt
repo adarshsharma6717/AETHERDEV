@@ -39,11 +39,11 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SignInGate(
     viewModel: SignInViewModel = koinViewModel(),
-    content: @Composable () -> Unit,
+    content: @Composable (onSignOut: () -> Unit) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     if (state.step == SignInStep.Done) {
-        content()
+        content { viewModel.onEvent(SignInEvent.SignOut) }
     } else {
         SignInScreen(state, viewModel::onEvent)
     }

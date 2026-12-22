@@ -206,6 +206,101 @@ enum class Str(vararg translations: String) {
         "Added to cart", "Ajouté au panier", "Lisätty ostoskoriin", "Добавлено в корзину", "Lagt i handlekurven",
         "Zum Warenkorb hinzugefügt", "Tillagd i varukorgen", "Adicionado ao carrinho", "已加入购物车", "Dodano do koszyka",
     ),
+    OrderSavedTitle(
+        "Order saved offline", "Commande enregistrée hors ligne", "Tilaus tallennettu offline-tilassa", "Заказ сохранён офлайн",
+        "Bestilling lagret frakoblet", "Bestellung offline gespeichert", "Beställning sparad offline", "Encomenda guardada offline",
+        "订单已离线保存", "Zamówienie zapisane offline",
+    ),
+    OrderSavedMessage(
+        "Your order {0} will be sent when you are back online.", "Votre commande {0} sera envoyée au retour de la connexion.", "Tilauksesi {0} lähetetään, kun yhteys palaa.", "Ваш заказ {0} будет отправлен при появлении связи.",
+        "Bestillingen din {0} sendes når du er online igjen.", "Ihre Bestellung {0} wird gesendet, sobald Sie wieder online sind.", "Din beställning {0} skickas när du är online igen.", "A sua encomenda {0} será enviada quando voltar a estar online.",
+        "您的订单 {0} 将在恢复联网后发送。", "Twoje zamówienie {0} zostanie wysłane po odzyskaniu połączenia.",
+    ),
+    OfflineBanner(
+        "You're offline. Showing saved data.", "Vous êtes hors ligne. Données enregistrées affichées.", "Olet offline-tilassa. Näytetään tallennetut tiedot.", "Нет связи. Показаны сохранённые данные.",
+        "Du er frakoblet. Viser lagrede data.", "Sie sind offline. Gespeicherte Daten werden angezeigt.", "Du är offline. Visar sparad data.", "Está offline. A mostrar dados guardados.",
+        "您已离线。显示已保存的数据。", "Jesteś offline. Wyświetlane są zapisane dane.",
+    ),
+    CancelAction(
+        "Cancel", "Annuler", "Peruuta", "Отмена",
+        "Avbryt", "Abbrechen", "Avbryt", "Cancelar",
+        "取消", "Anuluj",
+    ),
+    ProductsTitle(
+        "Products", "Produits", "Tuotteet", "Товары",
+        "Produkter", "Produkte", "Produkter", "Produtos",
+        "产品", "Produkty",
+    ),
+    PartsTitle(
+        "Parts", "Pièces", "Osat", "Детали",
+        "Deler", "Teile", "Delar", "Peças",
+        "零件", "Części",
+    ),
+    NoResults(
+        "No results found", "Aucun résultat", "Ei tuloksia", "Ничего не найдено",
+        "Ingen treff", "Keine Ergebnisse", "Inga resultat", "Sem resultados",
+        "未找到结果", "Brak wyników",
+    ),
+    SearchPrompt(
+        "Search products, parts, machines and manuals", "Recherchez produits, pièces, machines et manuels", "Hae tuotteita, osia, koneita ja käyttöohjeita", "Поиск товаров, деталей, машин и руководств",
+        "Søk etter produkter, deler, maskiner og manualer", "Produkte, Teile, Maschinen und Handbücher suchen", "Sök produkter, delar, maskiner och manualer", "Pesquise produtos, peças, máquinas e manuais",
+        "搜索产品、零件、设备和手册", "Szukaj produktów, części, maszyn i instrukcji",
+    ),
+    MyAccount(
+        "My account", "Mon compte", "Oma tili", "Мой аккаунт",
+        "Min konto", "Mein Konto", "Mitt konto", "A minha conta",
+        "我的账户", "Moje konto",
+    ),
+    SettingsTitle(
+        "Settings", "Paramètres", "Asetukset", "Настройки",
+        "Innstillinger", "Einstellungen", "Inställningar", "Definições",
+        "设置", "Ustawienia",
+    ),
+    OfflineMode(
+        "Simulate offline mode", "Simuler le mode hors ligne", "Simuloi offline-tila", "Имитировать офлайн-режим",
+        "Simuler frakoblet modus", "Offline-Modus simulieren", "Simulera offline-läge", "Simular modo offline",
+        "模拟离线模式", "Symuluj tryb offline",
+    ),
+    PendingOrdersTitle(
+        "Pending orders", "Commandes en attente", "Odottavat tilaukset", "Неотправленные заказы",
+        "Ventende bestillinger", "Ausstehende Bestellungen", "Väntande beställningar", "Encomendas pendentes",
+        "待发送订单", "Oczekujące zamówienia",
+    ),
+    NoPendingOrders(
+        "No pending orders", "Aucune commande en attente", "Ei odottavia tilauksia", "Нет неотправленных заказов",
+        "Ingen ventende bestillinger", "Keine ausstehenden Bestellungen", "Inga väntande beställningar", "Sem encomendas pendentes",
+        "没有待发送订单", "Brak oczekujących zamówień",
+    ),
+    WaitingToSend(
+        "Waiting to be sent", "En attente d'envoi", "Odottaa lähetystä", "Ожидает отправки",
+        "Venter på å bli sendt", "Wartet auf Versand", "Väntar på att skickas", "À espera de envio",
+        "等待发送", "Oczekuje na wysłanie",
+    ),
+    LinesCount(
+        "{0} items", "{0} articles", "{0} tuotetta", "Позиций: {0}",
+        "{0} varer", "{0} Artikel", "{0} artiklar", "{0} artigos",
+        "{0} 件商品", "Pozycje: {0}",
+    ),
+    SignOutAction(
+        "Sign out", "Se déconnecter", "Kirjaudu ulos", "Выйти",
+        "Logg ut", "Abmelden", "Logga ut", "Terminar sessão",
+        "退出登录", "Wyloguj się",
+    ),
+    EmailLabel(
+        "Email", "E-mail", "Sähköposti", "Эл. почта",
+        "E-post", "E-Mail", "E-post", "E-mail",
+        "电子邮件", "E-mail",
+    ),
+    NameLabel(
+        "Name", "Nom", "Nimi", "Имя",
+        "Navn", "Name", "Namn", "Nome",
+        "姓名", "Imię i nazwisko",
+    ),
+    AccountLabel(
+        "Account", "Compte", "Tili", "Аккаунт",
+        "Konto", "Konto", "Konto", "Conta",
+        "账户", "Konto",
+    ),
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",

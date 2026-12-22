@@ -311,4 +311,53 @@ class FleetViewModelTest {
         assertTrue(GetPartsUseCase(accounts, fleet)("m4").isEmpty())
         assertTrue(GetPartsUseCase(accounts, fleet)("m1").isNotEmpty())
     }
+
+    @Test
+    fun aManualShownFromOutsideMyFleetOpensTheViewerAndBacksOutToItsMachine() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        val manual = InMemoryFleetRepository().manuals("m1").first()
+
+        viewModel.onEvent(FleetEvent.ShowManual("m1", manual.id))
+        advanceUntilIdle()
+        assertEquals(FleetStep.ManualViewer, viewModel.state.value.step)
+        assertEquals(manual.id, viewModel.state.value.manualContent?.manual?.id)
+
+        viewModel.onEvent(FleetEvent.Back)
+        assertEquals(FleetStep.Manuals, viewModel.state.value.step)
+        viewModel.onEvent(FleetEvent.Back)
+        assertEquals(FleetStep.MachineDetail, viewModel.state.value.step)
+        assertEquals("m1", viewModel.state.value.machine?.id)
+    }
+
+    @Test
+    fun aPartShownFromOutsideMyFleetIsSelectedInItsIpc() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        val part = InMemoryFleetRepository().parts("m1").first()
+
+        viewModel.onEvent(FleetEvent.ShowPart("m1", part.id))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(FleetStep.Ipc, state.step)
+        assertEquals(part.id, state.selectedPart?.id)
+        assertEquals("m1", state.machine?.id)
+    }
+
+    @Test
+    fun aManualOfAnotherAccountsMachineCannotBeShown() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        val manual = InMemoryFleetRepository().manuals("m4").first()
+
+        viewModel.onEvent(FleetEvent.ShowManual("m4", manual.id))
+        advanceUntilIdle()
+
+        assertEquals(FleetStep.Hub, viewModel.state.value.step)
+        assertNull(viewModel.state.value.manualContent)
+    }
 }

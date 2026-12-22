@@ -1,8 +1,8 @@
 package com.sandvik.mysandvik.presentation.shell
 
-import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
 import com.sandvik.mysandvik.domain.language.Language
-import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import com.sandvik.mysandvik.presentation.cart.CartWorld
+import com.sandvik.mysandvik.presentation.search.SearchTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -17,9 +17,10 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShellViewModelTest {
-    private val languages = InMemoryLanguageRepository()
+    private val world = CartWorld()
+    private val languages = world.languages
 
-    private fun shellViewModel() = ShellViewModel(ObserveLanguageUseCase(languages))
+    private fun shellViewModel() = world.shellViewModel()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -62,6 +63,28 @@ class ShellViewModelTest {
 
         viewModel.onEvent(ShellEvent.CloseNotifications)
         assertEquals(false, viewModel.state.value.notificationsOpen)
+    }
+
+    @Test
+    fun openingAProductResultClosesSearchAndShowsTheShop() {
+        val viewModel = shellViewModel()
+        viewModel.onEvent(ShellEvent.OpenSearch)
+
+        viewModel.onEvent(ShellEvent.OpenSearchResult(SearchTarget.Product("p1")))
+
+        assertEquals(false, viewModel.state.value.searchOpen)
+        assertEquals(AppTab.Shop, viewModel.state.value.selectedTab)
+    }
+
+    @Test
+    fun openingAFleetResultClosesSearchAndShowsMyFleet() {
+        val viewModel = shellViewModel()
+        viewModel.onEvent(ShellEvent.OpenSearch)
+
+        viewModel.onEvent(ShellEvent.OpenSearchResult(SearchTarget.Machine("m1")))
+
+        assertEquals(false, viewModel.state.value.searchOpen)
+        assertEquals(AppTab.Fleet, viewModel.state.value.selectedTab)
     }
 
     @Test

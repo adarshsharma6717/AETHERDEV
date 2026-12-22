@@ -50,6 +50,9 @@ sealed interface FleetEvent {
     data object OpenIpc : FleetEvent
     data class SelectPart(val id: String) : FleetEvent
     data object AddSelectedPartToCart : FleetEvent
+    /** Opens a Machine's Manual or Part from outside My fleet, such as a search result; Back climbs from there. */
+    data class ShowManual(val machineId: String, val manualId: String) : FleetEvent
+    data class ShowPart(val machineId: String, val partId: String) : FleetEvent
     data object Back : FleetEvent
 }
 
@@ -93,6 +96,8 @@ class FleetViewModel(
                 else it.copy(selectedPartId = event.id.takeUnless { id -> id == it.selectedPartId }, addedPartId = null)
             }
             FleetEvent.AddSelectedPartToCart -> addSelectedPart()
+            is FleetEvent.ShowManual -> showManual(event.machineId, event.manualId)
+            is FleetEvent.ShowPart -> showPart(event.machineId, event.partId)
             FleetEvent.Back -> back()
         }
     }
@@ -100,6 +105,10 @@ class FleetViewModel(
     private fun back() {
         loadJob?.cancel()
         _state.update {
+            // Still loading a Machine opened from outside My fleet, so there is no Machine to return to.
+            if (it.machine == null && it.step in setOf(FleetStep.Ipc, FleetStep.ManualViewer, FleetStep.Manuals)) {
+                return@update it.copy(step = FleetStep.Hub, isLoading = false)
+            }
             when (it.step) {
                 FleetStep.Ipc -> it.copy(step = FleetStep.MachineDetail, parts = emptyList(), selectedPartId = null, addedPartId = null, isLoading = false)
                 FleetStep.ManualViewer -> it.copy(step = FleetStep.Manuals, manualContent = null, isLoading = false)
@@ -148,6 +157,33 @@ class FleetViewModel(
         viewModelScope.launch {
             val added = addPartToCart(part)
             _state.update { if (added && it.selectedPartId == part.id) it.copy(addedPartId = part.id) else it }
+        }
+    }
+
+    private fun showManual(machineId: String, manualId: String) {
+        loadJob?.cancel()
+        _state.update { it.copy(step = FleetStep.ManualViewer, machine = null, manualContent = null, manuals = emptyList(), isLoading = true) }
+        loadJob = viewModelScope.launch {
+            val machine = getMachine(machineId)
+            val manuals = if (machine == null) emptyList() else getManuals(machineId)
+            val content = if (machine == null) null else getManualContent(manualId)
+            _state.update {
+                if (content == null) it.copy(step = FleetStep.Hub, isLoading = false)
+                else it.copy(machine = machine, manuals = manuals, manualContent = content, isLoading = false)
+            }
+        }
+    }
+
+    private fun showPart(machineId: String, partId: String) {
+        loadJob?.cancel()
+        _state.update { it.copy(step = FleetStep.Ipc, machine = null, parts = emptyList(), selectedPartId = null, addedPartId = null, isLoading = true) }
+        loadJob = viewModelScope.launch {
+            val machine = getMachine(machineId)
+            val parts = if (machine == null) emptyList() else getParts(machineId)
+            _state.update {
+                if (machine == null || parts.none { part -> part.id == partId }) it.copy(step = FleetStep.Hub, isLoading = false)
+                else it.copy(machine = machine, parts = parts, selectedPartId = partId, isLoading = false)
+            }
         }
     }
 

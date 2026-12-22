@@ -12,7 +12,7 @@ import org.koin.compose.KoinApplication
 fun App() {
     KoinApplication(application = { modules(mockDataModule, presentationModule) }) {
         SandvikTheme {
-            SignInGate { ShellScreen() }
+            SignInGate { onSignOut -> ShellScreen(onSignOut = onSignOut) }
         }
     }
 }

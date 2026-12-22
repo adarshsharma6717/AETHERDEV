@@ -9,7 +9,15 @@ import com.sandvik.mysandvik.domain.auth.SignOutUseCase
 import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
 import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
+import com.sandvik.mysandvik.domain.cart.ObservePendingOrdersUseCase
 import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
+import com.sandvik.mysandvik.domain.cart.SendPendingOrdersUseCase
+import com.sandvik.mysandvik.domain.auth.ObserveCurrentUserUseCase
+import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
+import com.sandvik.mysandvik.domain.connectivity.SetConnectivityUseCase
+import com.sandvik.mysandvik.domain.search.SearchUseCase
+import com.sandvik.mysandvik.presentation.more.MoreViewModel
+import com.sandvik.mysandvik.presentation.search.SearchViewModel
 import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
 import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
 import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
@@ -36,6 +44,7 @@ import com.sandvik.mysandvik.presentation.notifications.NotificationsViewModel
 import com.sandvik.mysandvik.presentation.shell.ShellViewModel
 import com.sandvik.mysandvik.presentation.signin.SignInViewModel
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -70,6 +79,15 @@ val presentationModule = module {
     factoryOf(::GetPartsUseCase)
     factoryOf(::AddPartToCartUseCase)
     viewModelOf(::FleetViewModel)
+    factoryOf(::ObserveCurrentUserUseCase)
+    factoryOf(::ObserveConnectivityUseCase)
+    factoryOf(::SetConnectivityUseCase)
+    factoryOf(::ObservePendingOrdersUseCase)
+    // One instance, so sending Pending Orders is serialised.
+    singleOf(::SendPendingOrdersUseCase)
+    factoryOf(::SearchUseCase)
+    viewModelOf(::SearchViewModel)
+    viewModelOf(::MoreViewModel)
     viewModelOf(::ShellViewModel)
     viewModelOf(::ShopViewModel)
     viewModelOf(::NotificationsViewModel)
