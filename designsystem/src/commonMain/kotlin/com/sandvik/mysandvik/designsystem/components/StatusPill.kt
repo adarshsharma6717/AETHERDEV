@@ -23,6 +23,7 @@ enum class PillStatus(val label: String) {
     OnOrder("On order"),
     InStock("In stock"),
     CheckAvailability("Check availability"),
+    ServiceDue("Service due"),
 }
 
 @Composable
@@ -35,7 +36,7 @@ fun StatusPill(status: PillStatus, modifier: Modifier = Modifier, label: String 
         PillStatus.Active, PillStatus.InStock -> {
             background = colors.greenTint; foreground = colors.green; dot = colors.green
         }
-        PillStatus.OnOrder -> {
+        PillStatus.OnOrder, PillStatus.ServiceDue -> {
             background = colors.sandTint; foreground = colors.sand; dot = colors.sand
         }
         PillStatus.Inactive, PillStatus.CheckAvailability -> {

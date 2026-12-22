@@ -17,6 +17,7 @@ import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.presentation.cart.CartScreen
+import com.sandvik.mysandvik.presentation.fleet.FleetScreen
 import com.sandvik.mysandvik.presentation.home.HomeScreen
 import com.sandvik.mysandvik.presentation.home.HomeSheets
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
@@ -51,6 +52,7 @@ fun ShellScreen(
                         onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
                     )
                     AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) })
+                    AppTab.Fleet -> FleetScreen()
                     else -> BasicText(
                         text = state.selectedTab.toTabBarItem(state.language).label,
                         style = SandvikTheme.typography.title.copy(color = SandvikTheme.colors.black),

@@ -12,6 +12,10 @@ import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
 import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
 import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
 import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
+import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
+import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
+import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
+import com.sandvik.mysandvik.domain.fleet.GetManualsUseCase
 import com.sandvik.mysandvik.domain.home.GetHomeSummaryUseCase
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
 import com.sandvik.mysandvik.domain.language.SetLanguageUseCase
@@ -23,6 +27,7 @@ import com.sandvik.mysandvik.domain.shop.GetProductCategoriesUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductUseCase
 import com.sandvik.mysandvik.domain.shop.GetProductsUseCase
 import com.sandvik.mysandvik.presentation.cart.CartViewModel
+import com.sandvik.mysandvik.presentation.fleet.FleetViewModel
 import com.sandvik.mysandvik.presentation.home.HomeViewModel
 import com.sandvik.mysandvik.presentation.shop.ShopViewModel
 import com.sandvik.mysandvik.presentation.notifications.NotificationsViewModel
@@ -56,6 +61,11 @@ val presentationModule = module {
     factoryOf(::PlaceOrderUseCase)
     factoryOf(::SubmitQuoteRequestUseCase)
     viewModelOf(::CartViewModel)
+    factoryOf(::GetMachinesUseCase)
+    factoryOf(::GetMachineUseCase)
+    factoryOf(::GetManualsUseCase)
+    factoryOf(::GetManualContentUseCase)
+    viewModelOf(::FleetViewModel)
     viewModelOf(::ShellViewModel)
     viewModelOf(::ShopViewModel)
     viewModelOf(::NotificationsViewModel)

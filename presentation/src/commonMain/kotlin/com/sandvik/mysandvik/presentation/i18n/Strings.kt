@@ -162,6 +162,38 @@ enum class Str(vararg translations: String) {
         "Order summary", "Récapitulatif", "Yhteenveto", "Сводка заказа", "Oppsummering",
         "Bestellübersicht", "Sammanfattning", "Resumo da encomenda", "订单摘要", "Podsumowanie zamówienia",
     ),
+    MachinesTitle(
+        "Machines", "Machines", "Koneet", "Машины", "Maskiner",
+        "Maschinen", "Maskiner", "Máquinas", "设备", "Maszyny",
+    ),
+    ServiceDue(
+        "Service due", "Entretien requis", "Huolto erääntyy", "Требуется ТО", "Service forfalt",
+        "Wartung fällig", "Service förfallen", "Manutenção devida", "需要保养", "Wymagany serwis",
+    ),
+    SerialNumber(
+        "Serial number", "Numéro de série", "Sarjanumero", "Серийный номер", "Serienummer",
+        "Seriennummer", "Serienummer", "Número de série", "序列号", "Numer seryjny",
+    ),
+    LocationLabel(
+        "Location", "Emplacement", "Sijainti", "Местоположение", "Plassering",
+        "Standort", "Plats", "Localização", "位置", "Lokalizacja",
+    ),
+    OperatingHours(
+        "{0} operating hours", "{0} heures de fonctionnement", "{0} käyttötuntia", "Наработка: {0} ч", "{0} driftstimer",
+        "{0} Betriebsstunden", "{0} drifttimmar", "{0} horas de funcionamento", "运行 {0} 小时", "{0} godz. pracy",
+    ),
+    NoMachines(
+        "No machines for this account", "Aucune machine pour ce compte", "Ei koneita tälle tilille", "Нет машин для этого аккаунта", "Ingen maskiner for denne kontoen",
+        "Keine Maschinen für dieses Konto", "Inga maskiner för detta konto", "Sem máquinas para esta conta", "此账户没有设备", "Brak maszyn dla tego konta",
+    ),
+    NoManuals(
+        "No manuals for this machine", "Aucun manuel pour cette machine", "Ei käyttöohjeita tälle koneelle", "Нет руководств для этой машины", "Ingen manualer for denne maskinen",
+        "Keine Handbücher für diese Maschine", "Inga manualer för denna maskin", "Sem manuais para esta máquina", "此设备没有手册", "Brak instrukcji dla tej maszyny",
+    ),
+    PagesCount(
+        "{0} pages", "{0} pages", "{0} sivua", "Страниц: {0}", "{0} sider",
+        "{0} Seiten", "{0} sidor", "{0} páginas", "{0} 页", "Stron: {0}",
+    ),
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",

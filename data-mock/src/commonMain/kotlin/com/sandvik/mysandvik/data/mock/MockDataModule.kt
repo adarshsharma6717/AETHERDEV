@@ -7,6 +7,7 @@ import com.sandvik.mysandvik.data.mock.auth.InMemoryUserRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryCartRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryOrderRepository
 import com.sandvik.mysandvik.data.mock.cart.InMemoryQuoteRequestRepository
+import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.home.InMemoryHomeRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
 import com.sandvik.mysandvik.data.mock.shop.InMemoryShopRepository
@@ -18,6 +19,7 @@ import com.sandvik.mysandvik.domain.auth.UserRepository
 import com.sandvik.mysandvik.domain.cart.CartRepository
 import com.sandvik.mysandvik.domain.cart.OrderRepository
 import com.sandvik.mysandvik.domain.cart.QuoteRequestRepository
+import com.sandvik.mysandvik.domain.fleet.FleetRepository
 import com.sandvik.mysandvik.domain.home.HomeRepository
 import com.sandvik.mysandvik.domain.language.LanguageRepository
 import com.sandvik.mysandvik.domain.notifications.NotificationPublisher
@@ -34,6 +36,7 @@ val mockDataModule = module {
     single<HomeRepository> { InMemoryHomeRepository() }
     single<LanguageRepository> { InMemoryLanguageRepository() }
     single<ShopRepository> { InMemoryShopRepository() }
+    single<FleetRepository> { InMemoryFleetRepository() }
     single<CartRepository> { InMemoryCartRepository() }
     single<OrderRepository> { InMemoryOrderRepository() }
     single<QuoteRequestRepository> { InMemoryQuoteRequestRepository() }
