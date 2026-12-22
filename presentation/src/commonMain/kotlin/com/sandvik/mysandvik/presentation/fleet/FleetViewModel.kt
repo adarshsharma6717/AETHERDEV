@@ -29,7 +29,8 @@ data class FleetState(
     val machine: Machine? = null,
     val manuals: List<Manual> = emptyList(),
     val manualContent: ManualContent? = null,
-    val isLoading: Boolean = true,
+    val machinesLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val language: Language = Language.English,
 )
 
@@ -59,7 +60,7 @@ class FleetViewModel(
                 loadJob?.cancel()
                 _state.value = FleetState(language = _state.value.language)
                 val machines = getMachines()
-                _state.update { it.copy(machines = machines, isLoading = false) }
+                _state.update { it.copy(machines = machines, machinesLoading = false) }
             }
         }
         viewModelScope.launch {

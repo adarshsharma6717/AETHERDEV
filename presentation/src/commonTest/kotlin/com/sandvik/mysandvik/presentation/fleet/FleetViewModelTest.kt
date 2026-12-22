@@ -34,8 +34,8 @@ class FleetViewModelTest {
             observeAccount = ObserveCurrentAccountUseCase(accounts),
             getMachines = GetMachinesUseCase(accounts, fleet),
             getMachine = GetMachineUseCase(accounts, fleet),
-            getManuals = GetManualsUseCase(fleet),
-            getManualContent = GetManualContentUseCase(fleet),
+            getManuals = GetManualsUseCase(accounts, fleet),
+            getManualContent = GetManualContentUseCase(accounts, fleet),
             observeLanguage = ObserveLanguageUseCase(InMemoryLanguageRepository()),
         )
     }
@@ -158,5 +158,34 @@ class FleetViewModelTest {
         advanceUntilIdle()
 
         assertEquals("m2", viewModel.state.value.machine?.id)
+    }
+
+    @Test
+    fun aManualOfAnotherAccountCannotBeOpened() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenMachine("m1"))
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenManuals)
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.OpenManual("d5"))
+        advanceUntilIdle()
+
+        assertEquals(FleetStep.Manuals, viewModel.state.value.step)
+        assertNull(viewModel.state.value.manualContent)
+    }
+
+    @Test
+    fun openingAMachineDoesNotEndTheMachineListLoad() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+
+        viewModel.onEvent(FleetEvent.OpenMachine("m1"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("m1", "m2", "m3"), viewModel.state.value.machines.map { it.id })
+        assertEquals(false, viewModel.state.value.machinesLoading)
     }
 }

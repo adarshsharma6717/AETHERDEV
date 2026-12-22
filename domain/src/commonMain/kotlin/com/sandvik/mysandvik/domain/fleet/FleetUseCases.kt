@@ -18,10 +18,20 @@ class GetMachineUseCase(private val accounts: AccountRepository, private val fle
     }
 }
 
-class GetManualsUseCase(private val fleet: FleetRepository) {
-    suspend operator fun invoke(machineId: String): List<Manual> = fleet.manuals(machineId)
+/** Lists a Machine's Manuals, only when the Machine belongs to the selected Account. */
+class GetManualsUseCase(private val accounts: AccountRepository, private val fleet: FleetRepository) {
+    suspend operator fun invoke(machineId: String): List<Manual> {
+        val account = accounts.currentAccount.value ?: return emptyList()
+        if (fleet.machine(machineId)?.accountId != account.id) return emptyList()
+        return fleet.manuals(machineId)
+    }
 }
 
-class GetManualContentUseCase(private val fleet: FleetRepository) {
-    suspend operator fun invoke(id: String): ManualContent? = fleet.manualContent(id)
+/** Returns a Manual's content only when its Machine belongs to the selected Account. */
+class GetManualContentUseCase(private val accounts: AccountRepository, private val fleet: FleetRepository) {
+    suspend operator fun invoke(id: String): ManualContent? {
+        val account = accounts.currentAccount.value ?: return null
+        val content = fleet.manualContent(id) ?: return null
+        return content.takeIf { fleet.machine(it.manual.machineId)?.accountId == account.id }
+    }
 }

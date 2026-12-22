@@ -53,7 +53,7 @@ fun FleetContent(state: FleetState, onEvent: (FleetEvent) -> Unit) {
             }
             FleetStep.Machines -> {
                 Header(language.text(Str.MachinesTitle)) { onEvent(FleetEvent.Back) }
-                MachineList(state.machines, language, state.isLoading) { onEvent(FleetEvent.OpenMachine(it)) }
+                MachineList(state.machines, language, state.machinesLoading) { onEvent(FleetEvent.OpenMachine(it)) }
             }
             FleetStep.MachineDetail -> {
                 Header(state.machine?.name.orEmpty()) { onEvent(FleetEvent.Back) }
