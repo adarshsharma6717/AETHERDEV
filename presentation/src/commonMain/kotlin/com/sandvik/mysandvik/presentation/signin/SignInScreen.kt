@@ -33,6 +33,7 @@ import com.sandvik.mysandvik.designsystem.components.SandvikSearchField
 import com.sandvik.mysandvik.designsystem.components.SandvikTextField
 import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
+import com.sandvik.mysandvik.designsystem.theme.SystemBarIcons
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Shows the sign-in flow (A1 to A5b) until it is [SignInStep.Done], then renders [content]. */
@@ -51,6 +52,7 @@ fun SignInGate(
 
 @Composable
 fun SignInScreen(state: SignInState, onEvent: (SignInEvent) -> Unit) {
+    SystemBarIcons(light = state.step == SignInStep.Splash || state.step == SignInStep.Welcome)
     when (state.step) {
         SignInStep.Splash -> SplashContent()
         SignInStep.Welcome -> WelcomeContent(onEvent)

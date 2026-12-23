@@ -21,6 +21,7 @@ import com.sandvik.mysandvik.designsystem.components.SandvikTabBar
 import com.sandvik.mysandvik.designsystem.components.TabBarItem
 import com.sandvik.mysandvik.designsystem.icons.SandvikIcon
 import com.sandvik.mysandvik.designsystem.theme.SandvikTheme
+import com.sandvik.mysandvik.designsystem.theme.SystemBarIcons
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.presentation.cart.CartScreen
 import com.sandvik.mysandvik.presentation.fleet.FleetEvent
@@ -57,6 +58,7 @@ fun ShellScreen(
     fleetViewModel: FleetViewModel = koinViewModel(),
     onSignOut: () -> Unit = {},
 ) {
+    SystemBarIcons(light = false)
     val state by viewModel.state.collectAsState()
     val homeState by homeViewModel.state.collectAsState()
     val tabs = AppTab.entries
