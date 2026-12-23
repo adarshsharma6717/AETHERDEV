@@ -32,6 +32,7 @@ fun SandvikTextField(
     modifier: Modifier = Modifier,
     isPassword: Boolean = false,
     hasError: Boolean = false,
+    keyboardType: KeyboardType? = null,
 ) {
     val colors = SandvikTheme.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -53,7 +54,9 @@ fun SandvikTextField(
                 textStyle = SandvikTheme.typography.bodyRegular.copy(color = colors.black),
                 cursorBrush = SolidColor(colors.blue),
                 visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-                keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else KeyboardType.Email),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = keyboardType ?: if (isPassword) KeyboardType.Password else KeyboardType.Email,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

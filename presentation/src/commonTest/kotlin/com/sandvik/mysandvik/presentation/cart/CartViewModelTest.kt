@@ -172,6 +172,50 @@ class CartViewModelTest {
     }
 
     @Test
+    fun theConfirmationKeepsTheOrderTotalAndPoNumberAfterTheCartIsEmptied() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        addFromShop(shop, "p1")
+        val total = cart.state.value.cart.totalMinor
+
+        cart.onEvent(CartEvent.Review)
+        cart.onEvent(CartEvent.SetPoNumber("PO-2026-1184"))
+        cart.onEvent(CartEvent.PlaceOrder)
+        advanceUntilIdle()
+
+        assertEquals(total, cart.state.value.confirmationTotalMinor)
+        assertEquals("PO-2026-1184", cart.state.value.confirmationPoNumber)
+        cart.onEvent(CartEvent.Done)
+        assertEquals("", cart.state.value.poNumber)
+    }
+
+    @Test
+    fun requestQuoteFromTheCartOpensCheckoutOnTheQuoteTab() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        addFromShop(shop, "p1")
+
+        cart.onEvent(CartEvent.StartQuote)
+        assertEquals(CartStep.Review, cart.state.value.step)
+        assertEquals(CheckoutMode.Quote, cart.state.value.mode)
+        cart.onEvent(CartEvent.SelectMode(CheckoutMode.Order))
+        assertEquals(CheckoutMode.Order, cart.state.value.mode)
+    }
+
+    @Test
+    fun checkoutShowsTheSelectedAccountAsTheDeliveryAddress() = runTest {
+        val account = world.selectAccount(0)
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+
+        assertEquals(account, cart.state.value.account)
+    }
+
+    @Test
     fun tappingPlaceOrderTwiceOnlyPlacesOneOrder() = runTest {
         world.selectAccount(0)
         val shop = world.shopViewModel()

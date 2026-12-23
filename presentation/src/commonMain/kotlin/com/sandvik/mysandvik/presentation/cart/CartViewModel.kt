@@ -2,6 +2,8 @@ package com.sandvik.mysandvik.presentation.cart
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sandvik.mysandvik.domain.account.Account
+import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.cart.Cart
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.cart.OrderPlacement
@@ -22,8 +24,21 @@ import kotlinx.coroutines.launch
 /** C1 Cart, C2 order review, C3 order confirmation, C4 quote request confirmation. */
 enum class CartStep { Cart, Review, OrderConfirmed, QuoteConfirmed }
 
+enum class CartTab { Active, Saved }
+
+enum class CheckoutMode { Order, Quote }
+
 data class CartState(
     val step: CartStep = CartStep.Cart,
+    val tab: CartTab = CartTab.Active,
+    val mode: CheckoutMode = CheckoutMode.Order,
+    val account: Account? = null,
+    val deliveryDate: String = "",
+    val poNumber: String = "",
+    val comment: String = "",
+    val confirmationTotalMinor: Long = 0,
+    val confirmationCurrency: String = "",
+    val confirmationPoNumber: String = "",
     val cart: Cart = Cart(accountId = ""),
     val isSubmitting: Boolean = false,
     val confirmationReference: String? = null,
@@ -37,6 +52,12 @@ sealed interface CartEvent {
     data class Decrease(val productId: String) : CartEvent
     data class Remove(val productId: String) : CartEvent
     data object Review : CartEvent
+    data object StartQuote : CartEvent
+    data class SelectTab(val tab: CartTab) : CartEvent
+    data class SelectMode(val mode: CheckoutMode) : CartEvent
+    data class SetDeliveryDate(val value: String) : CartEvent
+    data class SetPoNumber(val value: String) : CartEvent
+    data class SetComment(val value: String) : CartEvent
     data object BackToCart : CartEvent
     data object PlaceOrder : CartEvent
     data object RequestQuote : CartEvent
@@ -51,11 +72,12 @@ class CartViewModel(
     private val removeFromCart: RemoveFromCartUseCase,
     private val placeOrder: PlaceOrderUseCase,
     private val submitQuoteRequest: SubmitQuoteRequestUseCase,
+    observeAccount: ObserveCurrentAccountUseCase,
     observeLanguage: ObserveLanguageUseCase,
     observeConnectivity: ObserveConnectivityUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
-        CartState(language = observeLanguage().value, isOnline = observeConnectivity().value),
+        CartState(language = observeLanguage().value, isOnline = observeConnectivity().value, account = observeAccount().value),
     )
     val state: StateFlow<CartState> = _state.asStateFlow()
 
@@ -72,6 +94,9 @@ class CartViewModel(
             }
         }
         viewModelScope.launch {
+            observeAccount().collect { account -> _state.update { it.copy(account = account) } }
+        }
+        viewModelScope.launch {
             observeConnectivity().collect { online -> _state.update { it.copy(isOnline = online) } }
         }
         viewModelScope.launch {
@@ -84,16 +109,33 @@ class CartViewModel(
             is CartEvent.Increase -> adjustQuantity(event.productId, +1)
             is CartEvent.Decrease -> adjustQuantity(event.productId, -1)
             is CartEvent.Remove -> if (!_state.value.isSubmitting) viewModelScope.launch { removeFromCart(event.productId) }
-            CartEvent.Review -> _state.update {
-                if (it.step == CartStep.Cart && !it.cart.isEmpty) it.copy(step = CartStep.Review) else it
-            }
+            CartEvent.Review -> openCheckout(CheckoutMode.Order)
+            CartEvent.StartQuote -> openCheckout(CheckoutMode.Quote)
+            is CartEvent.SelectTab -> _state.update { it.copy(tab = event.tab) }
+            is CartEvent.SelectMode -> _state.update { if (it.isSubmitting) it else it.copy(mode = event.mode) }
+            is CartEvent.SetDeliveryDate -> _state.update { it.copy(deliveryDate = event.value) }
+            is CartEvent.SetPoNumber -> _state.update { it.copy(poNumber = event.value) }
+            is CartEvent.SetComment -> _state.update { it.copy(comment = event.value) }
             CartEvent.BackToCart -> _state.update {
                 if (it.step == CartStep.Review && !it.isSubmitting) it.copy(step = CartStep.Cart) else it
             }
             CartEvent.PlaceOrder -> submit(CartStep.OrderConfirmed) { placeOrder()?.let { Submitted(it.reference, it is OrderPlacement.Pending) } }
             CartEvent.RequestQuote -> submit(CartStep.QuoteConfirmed) { submitQuoteRequest()?.let { Submitted(it.reference) } }
-            CartEvent.Done -> _state.update { it.copy(step = CartStep.Cart, confirmationReference = null, confirmationPending = false) }
+            CartEvent.Done -> _state.update {
+                it.copy(
+                    step = CartStep.Cart,
+                    confirmationReference = null,
+                    confirmationPending = false,
+                    deliveryDate = "",
+                    poNumber = "",
+                    comment = "",
+                )
+            }
         }
+    }
+
+    private fun openCheckout(mode: CheckoutMode) = _state.update {
+        if (it.step == CartStep.Cart && !it.cart.isEmpty) it.copy(step = CartStep.Review, mode = mode) else it
     }
 
     private fun adjustQuantity(productId: String, delta: Int) {
@@ -104,6 +146,9 @@ class CartViewModel(
     private fun submit(confirmedStep: CartStep, action: suspend () -> Submitted?) {
         val current = _state.value
         if (current.step != CartStep.Review || current.isSubmitting) return
+        val total = current.cart.totalMinor
+        val currency = current.cart.currency
+        val poNumber = current.poNumber
         _state.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
             val submitted = try {
@@ -120,6 +165,9 @@ class CartViewModel(
                     step = confirmedStep,
                     confirmationReference = submitted.reference,
                     confirmationPending = submitted.pending,
+                    confirmationTotalMinor = total,
+                    confirmationCurrency = currency,
+                    confirmationPoNumber = poNumber,
                 )
             }
         }

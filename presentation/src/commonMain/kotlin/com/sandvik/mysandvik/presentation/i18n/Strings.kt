@@ -309,11 +309,35 @@ enum class Str(vararg translations: String) {
     DaysAgo(
         "{0} d ago", "il y a {0} j", "{0} pv sitten", "{0} дн. назад", "for {0} d siden",
         "vor {0} T.", "för {0} d sedan", "há {0} d", "{0} 天前", "{0} dni temu",
-    );
+    ),
+    // A single value is used for every language until translations are supplied.
+    ActiveCarts("Active ({0})"),
+    SavedCarts("Saved carts"),
+    SavedCartsEmpty("You have no saved carts"),
+    ItemNumber("Item no. {0}"),
+    QuickAddByItemNumber("Quick add by item number"),
+    CartSummary("Cart summary"),
+    NumberOfLines("Number of lines"),
+    Checkout("Checkout"),
+    CheckoutOrderTab("Order"),
+    CheckoutQuoteTab("Request for quote"),
+    DeliverTo("Deliver to"),
+    Change("Change"),
+    RequestedDeliveryDate("Requested delivery date"),
+    PoNumber("PO number"),
+    CommentOptional("Comment (optional)"),
+    ItemsCount("Items ({0})"),
+    TotalExclVat("Total excl. VAT"),
+    OrderPlacedSent("Order {0} has been sent to Sandvik. You will receive a confirmation email shortly."),
+    OrderNumber("Order number"),
+    TrackOrder("Track order");
 
     private val byLanguage: Map<Language, String> = run {
-        require(translations.size == Language.entries.size) { "$name needs one translation per language" }
-        Language.entries.zip(translations).toMap()
+        require(translations.size == Language.entries.size || translations.size == 1) {
+            "$name needs one translation per language"
+        }
+        if (translations.size == 1) Language.entries.associateWith { translations.single() }
+        else Language.entries.zip(translations).toMap()
     }
 
     fun inLanguage(language: Language): String = byLanguage.getValue(language)

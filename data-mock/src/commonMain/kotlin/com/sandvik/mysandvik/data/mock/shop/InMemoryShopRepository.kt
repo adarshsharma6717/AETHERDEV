@@ -60,10 +60,10 @@ class InMemoryShopRepository(private val latencyMillis: Long = 200) : ShopReposi
                 "Inner diameter" to "1 in", "Pressure" to "350 bar", "Length" to "1.5 m"),
             product("h2", "hydraulics", "Pressure relief valve", "55340377", "Cartridge relief valve, adjustable.", 5_240,
                 "Setting range" to "50-350 bar", "Port" to "G 3/4"),
-            product("k1", "kits", "DB120 maintenance kit", "55450001", "Filters, seals and consumables for a 500 h service.", 14_600,
-                "Service interval" to "500 h", "Contents" to "14 parts"),
-            product("k2", "kits", "Seal kit, drifter", "55450019", "Complete seal set for drifter overhaul.", 6_730,
-                "Contents" to "22 parts", "Fits" to "HLX5"),
+            product("k1", "kits", "Maintenance kit DB120 1800 hours", "BG01086468", "Filters, seals and consumables for a 1800 h service.", 0,
+                "Service interval" to "1800 h", "Weight" to "8.2 kg").copy(priceMinor = 1_621_799),
+            product("k2", "kits", "Maintenance kit DB120 1200 hours", "BG01086446", "Filters, seals and consumables for a 1200 h service.", 0,
+                "Service interval" to "1200 h", "Weight" to "7.15 kg").copy(priceMinor = 1_224_939),
         )
     }
 }
