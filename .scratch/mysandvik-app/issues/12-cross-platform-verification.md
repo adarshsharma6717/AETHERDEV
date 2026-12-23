@@ -25,4 +25,7 @@ Compared Welcome, Sign in, Face ID, Select account, Home, Shop, My fleet, More a
   - My fleet hub (F1): Figma has three fleet donuts and an 8-row list (Machines, Electronic manuals, Downloaded manuals, Maintenance kit calendar, Fleet documents, Location, Machine orders, 3D models) plus Recently viewed. The app shows status chips and one Machines row.
   - More (M1): Figma has a profile card, Switch account, Language, Notifications, Orders, Quotations, Templates, Help & FAQ, Contact support, Sign out and a version footer. The app has a shorter list with a Settings offline toggle.
   - Notifications (N1): Figma has All/Unread tabs and Today/Yesterday/Earlier groups with typed icons and times, a footer link and the tab bar. The app shows a flat list with no tab bar.
-- Not yet compared: the remaining frames (search, product, cart, machines, manuals, IPC, offline variants, sheets).
+  - Search (S1/S2): Figma has filter chips (All/Parts/Machines/Documents with counts), Recent searches, a Scan banner, Popular in your fleet, and results grouped into Parts, Machines and Documents with See all links. The app shows an empty prompt, then a flat result list.
+  - Overlay screens such as Notifications hide the tab bar; Figma keeps it visible.
+- Pattern: the app implements each flow's behaviour but with simplified layouts. Matching the frames needs extra domain data (category counts, promotions, recents, document results, notification types) as well as UI work. Treat it as separate tickets per section rather than a fidelity pass.
+- Not compared: cart, machines, manuals, IPC, offline variants and sheets.
