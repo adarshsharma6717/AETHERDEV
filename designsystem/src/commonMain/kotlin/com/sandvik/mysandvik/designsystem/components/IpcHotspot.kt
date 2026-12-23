@@ -25,15 +25,15 @@ fun IpcHotspot(number: Int, selected: Boolean, onClick: () -> Unit, modifier: Mo
         modifier = modifier
             .size(32.dp)
             .clip(CircleShape)
-            .background(if (selected) colors.blue else colors.white)
-            .border(2.dp, if (selected) colors.white else colors.blue, CircleShape)
+            .background(if (selected) colors.blue else colors.black)
+            .border(2.dp, colors.white, CircleShape)
             .semantics { this.selected = selected }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             number.toString(),
-            style = SandvikTheme.typography.footnoteStrong.copy(color = if (selected) colors.white else colors.blue),
+            style = SandvikTheme.typography.footnoteStrong.copy(color = colors.white),
         )
     }
 }

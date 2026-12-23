@@ -45,6 +45,7 @@ data class Manual(
     val title: String,
     val pageCount: Int,
     val revision: String,
+    val sizeMb: Int = 0,
 )
 
 data class ManualPage(val heading: String, val body: String)

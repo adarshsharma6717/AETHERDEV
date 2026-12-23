@@ -103,13 +103,15 @@ class InMemoryFleetRepository(private val latencyMillis: Long = 200) : FleetRepo
         )
 
         val MANUALS = listOf(
-            Manual("d1", "m1", "Operator's manual DB120", 148, "Rev 7"),
-            Manual("d2", "m1", "Maintenance manual DB120", 212, "Rev 5"),
-            Manual("d3", "m2", "Operator's manual TH545i", 148, "Rev 7"),
-            Manual("d4", "m3", "Maintenance manual LH517i", 96, "Rev 3"),
-            Manual("d5", "m4", "Operator's manual DL432i", 164, "Rev 4"),
-            Manual("d6", "m5", "Operator's manual LH514", 130, "Rev 6"),
-            Manual("d7", "m5", "Safety instructions LH514", 24, "Rev 2"),
+            Manual("d1", "m1", "Operator's manual", 148, "Rev 7", 24),
+            Manual("d2", "m1", "Maintenance manual", 212, "Rev 5", 38),
+            Manual("d3", "m2", "Operator's manual", 148, "Rev 7", 31),
+            Manual("d4", "m3", "Operator's manual", 96, "Rev 3", 22),
+            Manual("d5", "m4", "Operator's manual", 164, "Rev 4", 28),
+            Manual("d6", "m5", "Operator's manual", 130, "Rev 6", 26),
+            Manual("d7", "m5", "Safety instructions", 24, "Rev 2", 4),
+            Manual("d8", "m1", "Safety instructions", 24, "Rev 2", 4),
+            Manual("d9", "m1", "Electrical diagrams", 60, "Rev 3", 16),
         )
     }
 }

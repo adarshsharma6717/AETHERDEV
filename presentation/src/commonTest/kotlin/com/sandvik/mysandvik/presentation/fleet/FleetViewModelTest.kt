@@ -209,7 +209,7 @@ class FleetViewModelTest {
         viewModel.onEvent(FleetEvent.OpenManuals)
         advanceUntilIdle()
         assertEquals(FleetStep.Manuals, viewModel.state.value.step)
-        assertEquals(listOf("d1", "d2"), viewModel.state.value.manuals.map { it.id })
+        assertEquals(listOf("d1", "d2", "d8", "d9"), viewModel.state.value.manuals.map { it.id })
 
         viewModel.onEvent(FleetEvent.OpenManual("d2"))
         advanceUntilIdle()
@@ -282,6 +282,69 @@ class FleetViewModelTest {
 
         assertEquals(listOf("m1", "m2", "m3", "m6"), viewModel.state.value.machines.map { it.id })
         assertEquals(false, viewModel.state.value.machinesLoading)
+    }
+
+    @Test
+    fun manualsCanBeDownloadedForOfflineUseAndFilteredToThoseDownloaded() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenMachine("m1"))
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenManuals)
+        advanceUntilIdle()
+        assertEquals(setOf("d1", "d8"), viewModel.state.value.downloadedIds)
+
+        viewModel.onEvent(FleetEvent.ToggleDownload("d2"))
+        viewModel.onEvent(FleetEvent.SetDownloadedOnly(true))
+        assertEquals(listOf("d1", "d2", "d8"), viewModel.state.value.visibleManuals.map { it.id })
+
+        viewModel.onEvent(FleetEvent.ToggleDownload("d1"))
+        assertEquals(listOf("d2", "d8"), viewModel.state.value.visibleManuals.map { it.id })
+    }
+
+    @Test
+    fun electronicManualsGroupTheManualsOfEveryMachineAndCanBeSearched() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.OpenElectronicManuals)
+        advanceUntilIdle()
+        assertEquals(FleetStep.ElectronicManuals, viewModel.state.value.step)
+        assertEquals(listOf("m1", "m2", "m3"), viewModel.state.value.visibleManualGroups.map { it.machine.id })
+
+        viewModel.onEvent(FleetEvent.SetManualQuery("th545"))
+        assertEquals(listOf("m2"), viewModel.state.value.visibleManualGroups.map { it.machine.id })
+
+        viewModel.onEvent(FleetEvent.SetManualQuery(""))
+        viewModel.onEvent(FleetEvent.SetDownloadedOnly(true))
+        assertEquals(listOf("m1"), viewModel.state.value.visibleManualGroups.map { it.machine.id })
+        assertEquals(listOf("d1", "d8"), viewModel.state.value.visibleManualGroups.single().manuals.map { it.id })
+
+        viewModel.onEvent(FleetEvent.Back)
+        assertEquals(FleetStep.Hub, viewModel.state.value.step)
+    }
+
+    @Test
+    fun theSelectedPartIsAddedToTheCartInTheChosenQuantity() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        openIpc(viewModel)
+        viewModel.onEvent(FleetEvent.SelectPart("m1-10"))
+        assertEquals(1, viewModel.state.value.partQuantity)
+
+        viewModel.onEvent(FleetEvent.DecreasePartQuantity)
+        assertEquals(1, viewModel.state.value.partQuantity)
+        viewModel.onEvent(FleetEvent.IncreasePartQuantity)
+        viewModel.onEvent(FleetEvent.IncreasePartQuantity)
+        viewModel.onEvent(FleetEvent.AddSelectedPartToCart)
+        advanceUntilIdle()
+        assertEquals(3, ObserveCartUseCase(accounts, carts)().first().itemCount)
+
+        viewModel.onEvent(FleetEvent.SelectPart("m1-13"))
+        assertEquals(1, viewModel.state.value.partQuantity)
     }
 
     private suspend fun kotlinx.coroutines.test.TestScope.openIpc(viewModel: FleetViewModel, machineId: String = "m1") {

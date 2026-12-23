@@ -68,7 +68,7 @@ private fun statusColor(status: MachineStatus): Color = when (status) {
 }
 
 @Composable
-private fun CenteredHeader(title: String, onBack: () -> Unit) {
+internal fun CenteredHeader(title: String, onBack: () -> Unit) {
     val colors = SandvikTheme.colors
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 58.dp, bottom = 12.dp).height(40.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -99,10 +99,10 @@ fun FleetHub(state: FleetState, onEvent: (FleetEvent) -> Unit) {
                 StatusCard(MachineStatus.OnOrder, summary.onOrderPercent, summary.onOrderCount, language, Modifier.weight(1f))
             }
         }
-        // Only Machines opens anything; the other entries are shown as designed.
+        // Only Machines and Electronic manuals open anything; the other entries are shown as designed.
         Column(Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white)) {
             MenuRow(SandvikIcon.Fleet, language.text(Str.MachinesTitle), summary?.totalCount?.let { formatCount(it) }.orEmpty()) { onEvent(FleetEvent.OpenMachines) }
-            MenuRow(SandvikIcon.Book, language.text(Str.FleetElectronicManuals), "")
+            MenuRow(SandvikIcon.Book, language.text(Str.FleetElectronicManuals), "") { onEvent(FleetEvent.OpenElectronicManuals) }
             MenuRow(SandvikIcon.Download, language.text(Str.FleetDownloadedManuals), language.text(Str.FleetOfflineCount, "2"))
             MenuRow(SandvikIcon.Calendar, language.text(Str.FleetKitCalendar), "")
             MenuRow(SandvikIcon.File, language.text(Str.FleetDocuments), "")
