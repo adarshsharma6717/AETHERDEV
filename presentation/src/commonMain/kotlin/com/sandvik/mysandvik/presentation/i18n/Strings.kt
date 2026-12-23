@@ -330,7 +330,27 @@ enum class Str(vararg translations: String) {
     TotalExclVat("Total excl. VAT"),
     OrderPlacedSent("Order {0} has been sent to Sandvik. You will receive a confirmation email shortly."),
     OrderNumber("Order number"),
-    TrackOrder("Track order");
+    TrackOrder("Track order"),
+    SearchPartsComponents("Search parts and components"),
+    Templates("Templates"),
+    Quotations("Quotations"),
+    Categories("Categories"),
+    CategoriesAll("All"),
+    CatalogueItems("{0} items"),
+    RecommendedForFleet("Recommended for your fleet"),
+    PromotionTitle("15% off DB120 maintenance kits"),
+    PromotionValidUntil("Valid until 31 Dec 2026"),
+    FiltersCount("Filters {0}"),
+    SortRelevance("Sort: Relevance"),
+    FitsMachine("Fits DB120"),
+    ShowingRange("Showing 1–{0} of {1} items"),
+    AddShort("Add"),
+    NetPrice("Net price"),
+    EachExclVat("each, excl. VAT"),
+    CheckAvailability("Check availability"),
+    CheckExpectedDelivery("Check expected delivery date"),
+    Details("Details"),
+    Product("Product");
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size || translations.size == 1) {

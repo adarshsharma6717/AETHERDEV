@@ -2,7 +2,8 @@ package com.sandvik.mysandvik.domain.shop
 
 data class ProductCategory(val id: String, val name: String)
 
-data class ProductCategorySummary(val category: ProductCategory, val productCount: Int)
+/** [productCount] is what the app can list; [catalogueCount] is the full size of the category in the catalogue. */
+data class ProductCategorySummary(val category: ProductCategory, val productCount: Int, val catalogueCount: Int = productCount)
 
 data class Specification(val label: String, val value: String)
 

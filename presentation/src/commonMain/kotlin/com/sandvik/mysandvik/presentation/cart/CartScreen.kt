@@ -179,7 +179,7 @@ private fun CartLineCard(line: CartLine, language: Language, onEvent: (CartEvent
 }
 
 @Composable
-private fun QuantityStepper(quantity: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
+internal fun QuantityStepper(quantity: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
     val colors = SandvikTheme.colors
     val shape = RoundedCornerShape(10.dp)
     Row(

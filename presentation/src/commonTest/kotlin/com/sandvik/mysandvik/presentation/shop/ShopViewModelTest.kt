@@ -35,8 +35,81 @@ class ShopViewModelTest {
 
         val state = viewModel.state.value
         assertEquals(ShopScreenStep.Categories, state.step)
-        assertEquals(5, state.categories.size)
+        assertEquals(4, state.categories.size)
         assertTrue(state.categories.all { it.productCount > 0 })
+    }
+
+    @Test
+    fun categoriesAdvertiseTheirFullCatalogueSizeNotJustTheSampledProducts() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+
+        val kits = viewModel.state.value.categories.first { it.category.id == "kits" }
+        assertEquals(248, kits.catalogueCount)
+        assertTrue(kits.productCount < kits.catalogueCount)
+    }
+
+    @Test
+    fun recommendsProductsForTheFleetOnTheCategoriesStep() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+
+        val recommended = viewModel.state.value.recommended
+        assertTrue(recommended.isNotEmpty())
+        assertTrue(recommended.all { it.name.contains("DB120") })
+    }
+
+    @Test
+    fun addToCartUsesTheQuantityChosenOnTheProductDetail() = runTest {
+        world.selectAccount(0)
+        val viewModel = shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(ShopEvent.ShowProduct("k1"))
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.quantity)
+
+        viewModel.onEvent(ShopEvent.IncreaseQuantity)
+        viewModel.onEvent(ShopEvent.IncreaseQuantity)
+        viewModel.onEvent(ShopEvent.DecreaseQuantity)
+        viewModel.onEvent(ShopEvent.AddToCart)
+        advanceUntilIdle()
+
+        assertEquals(2, cart.state.value.cart.lines.single().quantity)
+    }
+
+    @Test
+    fun addingFromTheProductListPutsOneOfThatProductInTheCart() = runTest {
+        world.selectAccount(0)
+        val viewModel = shopViewModel()
+        val cart = world.cartViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(ShopEvent.OpenCategory("kits"))
+        advanceUntilIdle()
+
+        viewModel.onEvent(ShopEvent.AddProductToCart("k2"))
+        advanceUntilIdle()
+
+        val line = cart.state.value.cart.lines.single()
+        assertEquals("k2", line.product.id)
+        assertEquals(1, line.quantity)
+        assertEquals(ShopScreenStep.Products, viewModel.state.value.step)
+    }
+
+    @Test
+    fun theQuantityCannotDropBelowOneAndResetsForTheNextProduct() = runTest {
+        val viewModel = shopViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(ShopEvent.ShowProduct("k1"))
+        advanceUntilIdle()
+
+        viewModel.onEvent(ShopEvent.DecreaseQuantity)
+        assertEquals(1, viewModel.state.value.quantity)
+
+        viewModel.onEvent(ShopEvent.IncreaseQuantity)
+        viewModel.onEvent(ShopEvent.ShowProduct("k2"))
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.quantity)
     }
 
     @Test

@@ -27,6 +27,8 @@ data class ShopState(
     val openCategory: ProductCategory? = null,
     val products: List<Product> = emptyList(),
     val product: Product? = null,
+    val quantity: Int = 1,
+    val recommended: List<Product> = emptyList(),
     val isLoading: Boolean = true,
     val cartItemCount: Int = 0,
     val language: Language = Language.English,
@@ -38,6 +40,9 @@ sealed interface ShopEvent {
     /** Opens a Product from outside the Shop, such as a search result; Back then returns to the categories. */
     data class ShowProduct(val id: String) : ShopEvent
     data object AddToCart : ShopEvent
+    data object IncreaseQuantity : ShopEvent
+    data class AddProductToCart(val id: String) : ShopEvent
+    data object DecreaseQuantity : ShopEvent
     data object Back : ShopEvent
 }
 
@@ -56,7 +61,9 @@ class ShopViewModel(
     init {
         viewModelScope.launch {
             val categories = getCategories()
-            _state.update { it.copy(categories = categories, isLoading = false) }
+            // Stand-in for fleet-based recommendations: the first category's leading products.
+            val recommended = categories.firstOrNull()?.let { getProducts(it.category.id).take(2) }.orEmpty()
+            _state.update { it.copy(categories = categories, recommended = recommended, isLoading = false) }
         }
         viewModelScope.launch {
             observeCart().collect { cart -> _state.update { it.copy(cartItemCount = cart.itemCount) } }
@@ -74,7 +81,15 @@ class ShopViewModel(
                 _state.update { it.copy(openCategory = null, products = emptyList()) }
                 openProduct(event.id)
             }
-            ShopEvent.AddToCart -> _state.value.product?.let { product -> viewModelScope.launch { addToCart(product) } }
+            ShopEvent.AddToCart -> _state.value.let { current ->
+                current.product?.let { product -> viewModelScope.launch { addToCart(product, current.quantity) } }
+            }
+            ShopEvent.IncreaseQuantity -> _state.update { it.copy(quantity = it.quantity + 1) }
+            is ShopEvent.AddProductToCart -> _state.value.let { current ->
+                (current.products + current.recommended).firstOrNull { it.id == event.id }
+                    ?.let { product -> viewModelScope.launch { addToCart(product) } }
+            }
+            ShopEvent.DecreaseQuantity -> _state.update { it.copy(quantity = (it.quantity - 1).coerceAtLeast(1)) }
             ShopEvent.Back -> back()
         }
     }
@@ -108,7 +123,7 @@ class ShopViewModel(
 
     private fun openProduct(id: String) {
         loadJob?.cancel()
-        _state.update { it.copy(step = ShopScreenStep.Detail, product = null, isLoading = true) }
+        _state.update { it.copy(step = ShopScreenStep.Detail, product = null, quantity = 1, isLoading = true) }
         loadJob = viewModelScope.launch {
             val product = getProduct(id)
             _state.update {

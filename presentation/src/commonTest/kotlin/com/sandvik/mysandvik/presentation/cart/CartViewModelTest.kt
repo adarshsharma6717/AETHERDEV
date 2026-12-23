@@ -38,9 +38,9 @@ class CartViewModelTest {
 
     private fun String.categoryId() = when (first()) {
         'p' -> "drilling"
-        'w' -> "wear"
+        'w' -> "spares"
         'f' -> "filters"
-        'h' -> "hydraulics"
+        'h' -> "spares"
         else -> "kits"
     }
 

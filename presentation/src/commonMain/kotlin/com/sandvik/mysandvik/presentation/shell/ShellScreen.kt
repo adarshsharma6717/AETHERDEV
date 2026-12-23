@@ -73,7 +73,11 @@ fun ShellScreen(
                         onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) },
                         onOpenSearch = { viewModel.onEvent(ShellEvent.OpenSearch) },
                     )
-                    AppTab.Shop -> ShopScreen(onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) }, viewModel = shopViewModel)
+                    AppTab.Shop -> ShopScreen(
+                        onOpenCart = { viewModel.onEvent(ShellEvent.OpenCart) },
+                        onOpenSearch = { viewModel.onEvent(ShellEvent.OpenSearch) },
+                        viewModel = shopViewModel,
+                    )
                     AppTab.Fleet -> FleetScreen(fleetViewModel)
                     AppTab.More -> MoreScreen(
                         onOpenLanguage = { homeViewModel.onEvent(HomeEvent.OpenLanguageSheet) },
