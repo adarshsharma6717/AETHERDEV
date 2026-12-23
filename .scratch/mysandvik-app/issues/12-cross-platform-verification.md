@@ -28,4 +28,17 @@ Compared Welcome, Sign in, Face ID, Select account, Home, Shop, My fleet, More a
   - Search (S1/S2): Figma has filter chips (All/Parts/Machines/Documents with counts), Recent searches, a Scan banner, Popular in your fleet, and results grouped into Parts, Machines and Documents with See all links. The app shows an empty prompt, then a flat result list.
   - Overlay screens such as Notifications hide the tab bar; Figma keeps it visible.
 - Pattern: the app implements each flow's behaviour but with simplified layouts. Matching the frames needs extra domain data (category counts, promotions, recents, document results, notification types) as well as UI work. Treat it as separate tickets per section rather than a fidelity pass.
-- Not compared: cart, machines, manuals, IPC, offline variants and sheets.
+- Not compared: machine detail extras and offline variants beyond the Home banner.
+
+## iOS simulator (iPhone 18 Pro, iOS 27.2)
+
+Walked sign-in (Welcome, Face ID, Select account), Home, language and account sheets, Shop, product list, Cart, Review order, order placed, My fleet, Machines, machine detail, IPC, Manuals, More, My account and offline mode. Every flow runs and behaves as on Android; layouts are the same simplified ones. Further differences from Figma:
+
+- Cart (C1): no Active/Saved tabs, no Quick add, no cart summary, no Request quote button.
+- Checkout (C2): no delivery address, date, PO number or comment fields; Place order and Request a quote are separate buttons instead of tabs.
+- Order placed (C3): no summary card and no Track order button.
+- Machine detail (F2): no hero, Manuals/Documents/Maintenance kits/Location grid or service-due card.
+- IPC (F6): a placeholder wrench replaces the drawing, and there is no breadcrumb or bottom sheet with quantity stepper.
+- Manuals (F3/F4): no downloaded banner, filter chips, file sizes or download/Offline status.
+- My account (M2): no avatar, phone, company, customer number or settings toggles; the name is shown as "Anna berg" (casing bug).
+- Offline Home (O1): the banner is a one-line text with no Retry, and the quick tiles are not the offline variants.
