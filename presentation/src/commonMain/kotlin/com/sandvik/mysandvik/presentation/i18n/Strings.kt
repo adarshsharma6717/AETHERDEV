@@ -350,7 +350,29 @@ enum class Str(vararg translations: String) {
     CheckAvailability("Check availability"),
     CheckExpectedDelivery("Check expected delivery date"),
     Details("Details"),
-    Product("Product");
+    Product("Product"),
+    FleetElectronicManuals("Electronic manuals"),
+    FleetDownloadedManuals("Downloaded manuals"),
+    FleetOfflineCount("{0} offline"),
+    FleetKitCalendar("Maintenance kit calendar"),
+    FleetDocuments("Fleet documents"),
+    FleetLocation("Location"),
+    FleetMachineOrders("Machine orders"),
+    FleetModels3d("3D models"),
+    FleetPreview("Preview"),
+    FleetRecentlyViewed("Recently viewed"),
+    FleetSearchMachines("Search by serial, model or site"),
+    FleetSortModel("Model A–Z"),
+    FleetAllCount("All {0}"),
+    FleetServiceDue("{0} h service due in ~{1} h"),
+    FleetEngineHoursKit("Engine hours: {0} h · Recommended kit: {1}"),
+    FleetOrderKit("Order {0} h kit"),
+    FleetMachineInfo("Machine info"),
+    FleetDocumentsTile("Documents"),
+    FleetKitsTile("Maintenance kits"),
+    FleetSite("Site"),
+    FleetEngineHours("Engine hours"),
+    FleetMachinesCount("{0} machines");
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size || translations.size == 1) {

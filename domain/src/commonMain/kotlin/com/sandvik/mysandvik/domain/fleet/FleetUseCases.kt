@@ -10,6 +10,14 @@ class GetMachinesUseCase(private val accounts: AccountRepository, private val fl
     }
 }
 
+/** The size and status split of the selected Account's whole fleet. */
+class GetFleetSummaryUseCase(private val accounts: AccountRepository, private val fleet: FleetRepository) {
+    suspend operator fun invoke(): FleetSummary? {
+        val account = accounts.currentAccount.value ?: return null
+        return fleet.summary(account.id)
+    }
+}
+
 /** Returns a Machine only when it belongs to the selected Account. */
 class GetMachineUseCase(private val accounts: AccountRepository, private val fleet: FleetRepository) {
     suspend operator fun invoke(id: String): Machine? {

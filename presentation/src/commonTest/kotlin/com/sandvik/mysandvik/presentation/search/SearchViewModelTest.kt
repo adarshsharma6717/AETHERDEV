@@ -40,7 +40,7 @@ class SearchViewModelTest {
         assertTrue(state.showsResults)
         assertTrue(state.results.products.isNotEmpty(), "products")
         assertTrue(state.results.machines.isNotEmpty(), "machines")
-        assertTrue(state.results.machines.all { it.name.contains("drill", ignoreCase = true) })
+        assertTrue(state.results.machines.all { it.type.contains("drill", ignoreCase = true) })
     }
 
     @Test
@@ -64,7 +64,7 @@ class SearchViewModelTest {
         world.selectAccount(0)
         val viewModel = world.searchViewModel()
 
-        search(viewModel, "Loader 7")
+        search(viewModel, "DL432i")
 
         assertTrue(viewModel.state.value.results.machines.isEmpty())
     }

@@ -1,16 +1,23 @@
 package com.sandvik.mysandvik.data.mock.fleet
 
 import com.sandvik.mysandvik.domain.fleet.FleetRepository
+import com.sandvik.mysandvik.domain.fleet.FleetSummary
 import com.sandvik.mysandvik.domain.fleet.Machine
 import com.sandvik.mysandvik.domain.fleet.MachineStatus
 import com.sandvik.mysandvik.domain.fleet.Manual
 import com.sandvik.mysandvik.domain.fleet.ManualContent
 import com.sandvik.mysandvik.domain.fleet.ManualPage
 import com.sandvik.mysandvik.domain.fleet.Part
+import com.sandvik.mysandvik.domain.fleet.ServiceReminder
 import kotlinx.coroutines.delay
 
-/** Fleet content is invented: the Figma fleet frames (F1-F5) could not be read. */
+/** Fleet content follows the Figma fleet frames (F1-F3); only a sample of each Account's Machines is listed. */
 class InMemoryFleetRepository(private val latencyMillis: Long = 200) : FleetRepository {
+
+    override suspend fun summary(accountId: String): FleetSummary {
+        delay(latencyMillis)
+        return SUMMARIES.getValue(accountId)
+    }
 
     override suspend fun machines(accountId: String): List<Machine> {
         delay(latencyMillis)
@@ -46,15 +53,24 @@ class InMemoryFleetRepository(private val latencyMillis: Long = 200) : FleetRepo
     )
 
     private companion object {
-        fun machine(id: String, accountId: String, name: String, model: String, serial: String, location: String, status: MachineStatus, hours: Int) =
-            Machine(id, accountId, name, model, serial, location, status, hours)
+        fun machine(
+            id: String, accountId: String, serial: String, model: String, type: String, site: String, location: String,
+            status: MachineStatus, hours: Int, reminder: ServiceReminder? = null,
+        ) = Machine(id, accountId, serial, model, type, serial, site, location, status, hours, reminder)
+
+        val SUMMARIES = mapOf(
+            "south-deep" to FleetSummary(1_674, 519, 165, 71, 22, 6),
+            "mponeng" to FleetSummary(768, 336, 96, 64, 28, 8),
+        )
 
         val MACHINES = listOf(
-            machine("m1", "south-deep", "Drill rig 14", "DB120", "SN-120-0414", "Level 82 west", MachineStatus.Active, 4_210),
-            machine("m2", "south-deep", "Drill rig 16", "DB120", "SN-120-0416", "Level 82 east", MachineStatus.ServiceDue, 6_880),
-            machine("m3", "south-deep", "Jaw crusher 2", "CJ211", "SN-211-0202", "Crusher plant", MachineStatus.Inactive, 12_450),
-            machine("m4", "mponeng", "Drill rig 3", "DL432i", "SN-432-0103", "Shaft 6", MachineStatus.Active, 2_130),
-            machine("m5", "mponeng", "Loader 7", "LH514", "SN-514-0007", "Stope 12", MachineStatus.ServiceDue, 9_320),
+            machine("m1", "south-deep", "SR123456", "DB120", "Production drill rig", "South Deep Gold Mine", "Main shaft", MachineStatus.Active, 1_682,
+                ServiceReminder(intervalHours = 1_800, dueInHours = 120, kitProductId = "k1", kitPartNumber = "BG01086468")),
+            machine("m2", "south-deep", "102-10191", "TH545i", "Underground truck", "South Deep Gold Mine", "", MachineStatus.OnOrder, 0),
+            machine("m3", "south-deep", "SR118842", "LH517i", "Underground loader", "South Deep Gold Mine", "Twin shaft", MachineStatus.Active, 5_940),
+            machine("m6", "south-deep", "SR109934", "DD422i", "Development drill", "South Deep Gold Mine", "", MachineStatus.Inactive, 9_120),
+            machine("m4", "mponeng", "SR204417", "DL432i", "Production drill rig", "Mponeng Operations", "Shaft 6", MachineStatus.Active, 2_130),
+            machine("m5", "mponeng", "SR205533", "LH514", "Underground loader", "Mponeng Operations", "Stope 12", MachineStatus.Active, 9_320),
         )
 
         fun part(number: Int, name: String, partNumber: String, description: String, price: Long, x: Float, y: Float) =
@@ -69,10 +85,10 @@ class InMemoryFleetRepository(private val latencyMillis: Long = 200) : FleetRepo
                 part(13, "Pressure relief valve", "55340377", "Cartridge relief valve, adjustable.", 5_240, 0.74f, 0.68f),
                 part(15, "Hydraulic return filter", "55230012", "Return line filter element.", 1_290, 0.28f, 0.72f),
             ),
-            "CJ211" to listOf(
-                part(2, "Jaw plate, fixed", "55120388", "Fixed jaw plate for primary jaw crushers.", 12_340, 0.30f, 0.40f),
-                part(5, "Wear plate, liner", "55120301", "Hardened steel liner plate for crusher cheeks.", 8_900, 0.68f, 0.35f),
-                part(8, "Toggle seat", "55120455", "Toggle seat for the toggle plate.", 3_150, 0.50f, 0.70f),
+            "LH517i" to listOf(
+                part(1, "Bucket tooth", "55780010", "Bucket tooth for the loader bucket.", 2_800, 0.25f, 0.60f),
+                part(6, "Lift cylinder seal kit", "55450019", "Complete seal set for the lift cylinder.", 6_730, 0.55f, 0.35f),
+                part(8, "Toggle seat", "55120455", "Toggle seat for the articulation joint.", 3_150, 0.50f, 0.70f),
             ),
             "DL432i" to listOf(
                 part(4, "Rotation motor seal kit", "55450044", "Seal kit for the rotation motor.", 4_100, 0.35f, 0.45f),
@@ -89,8 +105,8 @@ class InMemoryFleetRepository(private val latencyMillis: Long = 200) : FleetRepo
         val MANUALS = listOf(
             Manual("d1", "m1", "Operator's manual DB120", 148, "Rev 7"),
             Manual("d2", "m1", "Maintenance manual DB120", 212, "Rev 5"),
-            Manual("d3", "m2", "Operator's manual DB120", 148, "Rev 7"),
-            Manual("d4", "m3", "Maintenance manual CJ211", 96, "Rev 3"),
+            Manual("d3", "m2", "Operator's manual TH545i", 148, "Rev 7"),
+            Manual("d4", "m3", "Maintenance manual LH517i", 96, "Rev 3"),
             Manual("d5", "m4", "Operator's manual DL432i", 164, "Rev 4"),
             Manual("d6", "m5", "Operator's manual LH514", 130, "Rev 6"),
             Manual("d7", "m5", "Safety instructions LH514", 24, "Rev 2"),

@@ -53,21 +53,12 @@ fun FleetContent(state: FleetState, onEvent: (FleetEvent) -> Unit) {
     val language = state.language
     Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
         when (state.step) {
-            FleetStep.Hub -> {
-                Header(language.text(Str.TabFleet), onBack = null)
-                Hub(state) { onEvent(FleetEvent.OpenMachines) }
-            }
-            FleetStep.Machines -> {
-                Header(language.text(Str.MachinesTitle)) { onEvent(FleetEvent.Back) }
-                MachineList(state.machines, language, state.machinesLoading) { onEvent(FleetEvent.OpenMachine(it)) }
-            }
-            FleetStep.MachineDetail -> {
-                Header(state.machine?.name.orEmpty()) { onEvent(FleetEvent.Back) }
-                state.machine?.let { MachineDetail(it, language, { onEvent(FleetEvent.OpenManuals) }) { onEvent(FleetEvent.OpenIpc) } }
-            }
+            FleetStep.Hub -> FleetHub(state, onEvent)
+            FleetStep.Machines -> MachinesScreen(state, onEvent)
+            FleetStep.MachineDetail -> state.machine?.let { MachineDetailScreen(it, state.language, onEvent) }
             FleetStep.Manuals -> {
                 Header(language.text(Str.Manuals)) { onEvent(FleetEvent.Back) }
-                ManualList(state.manuals, language, state.isLoading) { onEvent(FleetEvent.OpenManual(it)) }
+                ManualList(state.manuals, language, state.isLoading, { onEvent(FleetEvent.OpenIpc) }) { onEvent(FleetEvent.OpenManual(it)) }
             }
             FleetStep.Ipc -> {
                 Header(language.text(Str.PartsCatalogue)) { onEvent(FleetEvent.Back) }
@@ -99,108 +90,23 @@ private fun Header(title: String, onBack: (() -> Unit)?) {
     }
 }
 
-private fun MachineStatus.pill() = when (this) {
-    MachineStatus.Active -> PillStatus.Active
-    MachineStatus.ServiceDue -> PillStatus.ServiceDue
-    MachineStatus.Inactive -> PillStatus.Inactive
-}
-
-private fun MachineStatus.label(language: Language) = language.text(
-    when (this) {
-        MachineStatus.Active -> Str.Active
-        MachineStatus.ServiceDue -> Str.ServiceDue
-        MachineStatus.Inactive -> Str.Inactive
-    },
-)
-
 @Composable
-private fun Hub(state: FleetState, onOpenMachines: () -> Unit) {
+internal fun DetailRow(label: String, value: String) {
     val colors = SandvikTheme.colors
-    val type = SandvikTheme.typography
-    val language = state.language
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BasicText(language.text(Str.FleetOverview), style = type.footnoteStrong.copy(color = colors.textSecondary))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MachineStatus.entries.forEach { status ->
-                val count = state.machines.count { it.status == status }
-                StatusPill(status.pill(), label = "${status.label(language)} $count")
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).clickable(onClick = onOpenMachines).padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(40.dp).background(colors.sandTint, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                SandvikIconImage(SandvikIcon.Fleet, colors.sand, size = 22.dp)
-            }
-            BasicText(language.text(Str.MachinesTitle), style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
-            BasicText(state.machines.size.toString(), style = type.bodyStrong.copy(color = colors.textSecondary))
-            SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
-        }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        BasicText(label, style = SandvikTheme.typography.body.copy(color = colors.textSecondary))
+        BasicText(value, style = SandvikTheme.typography.bodyStrong.copy(color = colors.black))
     }
 }
 
 @Composable
-private fun MachineList(machines: List<Machine>, language: Language, isLoading: Boolean, onOpen: (String) -> Unit) {
+private fun ManualList(manuals: List<Manual>, language: Language, isLoading: Boolean, onOpenIpc: () -> Unit, onOpen: (String) -> Unit) {
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (machines.isEmpty() && !isLoading) {
-            BasicText(language.text(Str.NoMachines), style = type.body.copy(color = colors.textSecondary))
-        }
-        machines.forEach { machine ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).clickable { onOpen(machine.id) }.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    BasicText(machine.name, style = type.bodyStrong.copy(color = colors.black))
-                    BasicText("${machine.model} · ${machine.location}", style = type.footnote.copy(color = colors.textSecondary))
-                    StatusPill(machine.status.pill(), label = machine.status.label(language), modifier = Modifier.padding(top = 6.dp))
-                }
-                SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MachineDetail(machine: Machine, language: Language, onOpenManuals: () -> Unit, onOpenIpc: () -> Unit) {
-    val colors = SandvikTheme.colors
-    val type = SandvikTheme.typography
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(machine.model, style = type.heading.copy(color = colors.black))
-            StatusPill(machine.status.pill(), label = machine.status.label(language))
-        }
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            DetailRow(language.text(Str.SerialNumber), machine.serialNumber)
-            DetailRow(language.text(Str.LocationLabel), machine.location)
-            BasicText(language.text(Str.OperatingHours, machine.operatingHours.toString()), style = type.body.copy(color = colors.textSecondary))
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).clickable(onClick = onOpenManuals).padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SandvikIconImage(SandvikIcon.Book, colors.sand, size = 22.dp)
-            BasicText(language.text(Str.Manuals), style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
-            SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
-        }
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).clickable(onClick = onOpenIpc).padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -210,26 +116,6 @@ private fun MachineDetail(machine: Machine, language: Language, onOpenManuals: (
             BasicText(language.text(Str.PartsCatalogue), style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
             SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
         }
-    }
-}
-
-@Composable
-private fun DetailRow(label: String, value: String) {
-    val colors = SandvikTheme.colors
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        BasicText(label, style = SandvikTheme.typography.body.copy(color = colors.textSecondary))
-        BasicText(value, style = SandvikTheme.typography.bodyStrong.copy(color = colors.black))
-    }
-}
-
-@Composable
-private fun ManualList(manuals: List<Manual>, language: Language, isLoading: Boolean, onOpen: (String) -> Unit) {
-    val colors = SandvikTheme.colors
-    val type = SandvikTheme.typography
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
         if (manuals.isEmpty() && !isLoading) {
             BasicText(language.text(Str.NoManuals), style = type.body.copy(color = colors.textSecondary))
         }

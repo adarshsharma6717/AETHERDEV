@@ -22,6 +22,7 @@ import com.sandvik.mysandvik.domain.cart.RemoveFromCartUseCase
 import com.sandvik.mysandvik.domain.cart.SubmitQuoteRequestUseCase
 import com.sandvik.mysandvik.domain.cart.ChangeCartQuantityUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
+import com.sandvik.mysandvik.domain.fleet.GetFleetSummaryUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualsUseCase
@@ -73,6 +74,7 @@ val presentationModule = module {
     factoryOf(::SubmitQuoteRequestUseCase)
     viewModelOf(::CartViewModel)
     factoryOf(::GetMachinesUseCase)
+    factoryOf(::GetFleetSummaryUseCase)
     factoryOf(::GetMachineUseCase)
     factoryOf(::GetManualsUseCase)
     factoryOf(::GetManualContentUseCase)

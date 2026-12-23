@@ -83,7 +83,7 @@ fun SearchContent(state: SearchState, onEvent: (SearchEvent) -> Unit, onClose: (
                         Row3(it.name, "${it.partNumber} · ${formatMoney(it.priceMinor, it.currency)}") { onOpen(SearchTarget.Part(it.machineId, it.id)) }
                     })
                     Group(language.text(Str.MachinesTitle), results.machines.map {
-                        Row3(it.name, "${it.model} · ${it.location}") { onOpen(SearchTarget.Machine(it.id)) }
+                        Row3(it.name, "${it.model} · ${it.type}") { onOpen(SearchTarget.Machine(it.id)) }
                     })
                     Group(language.text(Str.Manuals), results.manuals.map {
                         Row3(it.title, language.text(Str.PagesCount, it.pageCount.toString())) { onOpen(SearchTarget.Manual(it.machineId, it.id)) }

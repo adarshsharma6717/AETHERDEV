@@ -6,6 +6,10 @@ import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.language.InMemoryLanguageRepository
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
+import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
+import com.sandvik.mysandvik.domain.shop.GetProductUseCase
+import com.sandvik.mysandvik.data.mock.shop.InMemoryShopRepository
+import com.sandvik.mysandvik.domain.fleet.GetFleetSummaryUseCase
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
@@ -44,6 +48,9 @@ class FleetViewModelTest {
             getManualContent = GetManualContentUseCase(accounts, fleet),
             getParts = GetPartsUseCase(accounts, fleet),
             addPartToCart = AddPartToCartUseCase(accounts, carts),
+            getSummary = GetFleetSummaryUseCase(accounts, fleet),
+            getProduct = GetProductUseCase(InMemoryShopRepository()),
+            addToCart = AddToCartUseCase(accounts, carts),
             observeLanguage = ObserveLanguageUseCase(InMemoryLanguageRepository()),
         )
     }
@@ -62,7 +69,7 @@ class FleetViewModelTest {
         val viewModel = fleetViewModel()
         advanceUntilIdle()
 
-        assertEquals(listOf("m1", "m2", "m3"), viewModel.state.value.machines.map { it.id })
+        assertEquals(listOf("m1", "m2", "m3", "m6"), viewModel.state.value.machines.map { it.id })
     }
 
     @Test
@@ -94,7 +101,87 @@ class FleetViewModelTest {
 
         val state = viewModel.state.value
         assertEquals(FleetStep.MachineDetail, state.step)
-        assertEquals(MachineStatus.ServiceDue, state.machine?.status)
+        assertEquals(MachineStatus.OnOrder, state.machine?.status)
+    }
+
+    @Test
+    fun theHubKnowsTheWholeFleetNotJustTheListedMachines() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        val summary = viewModel.state.value.summary!!
+        assertEquals(2_358, summary.totalCount)
+        assertEquals(1_674, summary.activeCount)
+        assertEquals(71, summary.activePercent)
+    }
+
+    @Test
+    fun theMachineListCanBeFilteredByStatus() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.SetStatusFilter(MachineStatus.Active))
+        assertEquals(listOf("m1", "m3"), viewModel.state.value.visibleMachines.map { it.id })
+
+        viewModel.onEvent(FleetEvent.SetStatusFilter(MachineStatus.OnOrder))
+        assertEquals(listOf("m2"), viewModel.state.value.visibleMachines.map { it.id })
+
+        viewModel.onEvent(FleetEvent.SetStatusFilter(null))
+        assertEquals(4, viewModel.state.value.visibleMachines.size)
+    }
+
+    @Test
+    fun theMachineListCanBeSearchedBySerialModelOrSiteAndCombinesWithTheFilter() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.SetQuery("th545"))
+        assertEquals(listOf("m2"), viewModel.state.value.visibleMachines.map { it.id })
+
+        viewModel.onEvent(FleetEvent.SetQuery("SR1234"))
+        assertEquals(listOf("m1"), viewModel.state.value.visibleMachines.map { it.id })
+
+        viewModel.onEvent(FleetEvent.SetQuery("south deep"))
+        viewModel.onEvent(FleetEvent.SetStatusFilter(MachineStatus.Inactive))
+        assertEquals(listOf("m6"), viewModel.state.value.visibleMachines.map { it.id })
+    }
+
+    @Test
+    fun recentlyViewedMachinesPutTheLatestFirstWithoutDuplicates() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(FleetEvent.OpenMachine("m3"))
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.Back)
+        viewModel.onEvent(FleetEvent.OpenMachine("m2"))
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.Back)
+        viewModel.onEvent(FleetEvent.OpenMachine("m3"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("m3", "m2"), viewModel.state.value.recentlyViewed.take(2).map { it.id })
+        assertEquals(viewModel.state.value.recentlyViewed.size, viewModel.state.value.recentlyViewed.distinctBy { it.id }.size)
+    }
+
+    @Test
+    fun orderingTheServiceKitAddsItsProductToTheCart() = runTest {
+        select(0)
+        val viewModel = fleetViewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(FleetEvent.OpenMachine("m1"))
+        advanceUntilIdle()
+        assertEquals("BG01086468", viewModel.state.value.machine?.serviceReminder?.kitPartNumber)
+
+        viewModel.onEvent(FleetEvent.OrderServiceKit)
+        advanceUntilIdle()
+
+        val cart = ObserveCartUseCase(accounts, carts)().first()
+        assertEquals(listOf("BG01086468"), cart.lines.map { it.product.partNumber })
     }
 
     @Test
@@ -193,7 +280,7 @@ class FleetViewModelTest {
         viewModel.onEvent(FleetEvent.OpenMachine("m1"))
         advanceUntilIdle()
 
-        assertEquals(listOf("m1", "m2", "m3"), viewModel.state.value.machines.map { it.id })
+        assertEquals(listOf("m1", "m2", "m3", "m6"), viewModel.state.value.machines.map { it.id })
         assertEquals(false, viewModel.state.value.machinesLoading)
     }
 

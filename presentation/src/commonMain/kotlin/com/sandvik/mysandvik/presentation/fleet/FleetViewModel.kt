@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
+import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
+import com.sandvik.mysandvik.domain.fleet.FleetSummary
+import com.sandvik.mysandvik.domain.fleet.GetFleetSummaryUseCase
+import com.sandvik.mysandvik.domain.fleet.MachineStatus
+import com.sandvik.mysandvik.domain.shop.GetProductUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachineUseCase
 import com.sandvik.mysandvik.domain.fleet.GetMachinesUseCase
 import com.sandvik.mysandvik.domain.fleet.GetManualContentUseCase
@@ -29,6 +34,10 @@ enum class FleetStep { Hub, Machines, MachineDetail, Manuals, ManualViewer, Ipc 
 data class FleetState(
     val step: FleetStep = FleetStep.Hub,
     val machines: List<Machine> = emptyList(),
+    val summary: FleetSummary? = null,
+    val statusFilter: MachineStatus? = null,
+    val query: String = "",
+    val recentlyViewed: List<Machine> = emptyList(),
     val machine: Machine? = null,
     val manuals: List<Manual> = emptyList(),
     val manualContent: ManualContent? = null,
@@ -40,11 +49,20 @@ data class FleetState(
     val language: Language = Language.English,
 ) {
     val selectedPart: Part? get() = parts.firstOrNull { it.id == selectedPartId }
+
+    val visibleMachines: List<Machine>
+        get() = machines.filter { machine ->
+            (statusFilter == null || machine.status == statusFilter) &&
+                listOf(machine.name, machine.model, machine.type, machine.site).any { it.contains(query.trim(), ignoreCase = true) }
+        }
 }
 
 sealed interface FleetEvent {
     data object OpenMachines : FleetEvent
     data class OpenMachine(val id: String) : FleetEvent
+    data class SetStatusFilter(val status: MachineStatus?) : FleetEvent
+    data class SetQuery(val query: String) : FleetEvent
+    data object OrderServiceKit : FleetEvent
     data object OpenManuals : FleetEvent
     data class OpenManual(val id: String) : FleetEvent
     data object OpenIpc : FleetEvent
@@ -64,6 +82,9 @@ class FleetViewModel(
     private val getManualContent: GetManualContentUseCase,
     private val getParts: GetPartsUseCase,
     private val addPartToCart: AddPartToCartUseCase,
+    private val getSummary: GetFleetSummaryUseCase,
+    private val getProduct: GetProductUseCase,
+    private val addToCart: AddToCartUseCase,
     observeLanguage: ObserveLanguageUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(FleetState(language = observeLanguage().value))
@@ -76,7 +97,9 @@ class FleetViewModel(
                 loadJob?.cancel()
                 _state.value = FleetState(language = _state.value.language)
                 val machines = getMachines()
-                _state.update { it.copy(machines = machines, machinesLoading = false) }
+                val summary = getSummary()
+                // Stand-in for real viewing history: the first Machine counts as already viewed.
+                _state.update { it.copy(machines = machines, summary = summary, recentlyViewed = machines.take(1), machinesLoading = false) }
             }
         }
         viewModelScope.launch {
@@ -88,6 +111,9 @@ class FleetViewModel(
         when (event) {
             FleetEvent.OpenMachines -> _state.update { it.copy(step = FleetStep.Machines) }
             is FleetEvent.OpenMachine -> openMachine(event.id)
+            is FleetEvent.SetStatusFilter -> _state.update { it.copy(statusFilter = event.status) }
+            is FleetEvent.SetQuery -> _state.update { it.copy(query = event.query) }
+            FleetEvent.OrderServiceKit -> orderServiceKit()
             FleetEvent.OpenManuals -> openManuals()
             is FleetEvent.OpenManual -> openManual(event.id)
             FleetEvent.OpenIpc -> openIpc()
@@ -127,9 +153,18 @@ class FleetViewModel(
             val machine = getMachine(id)
             _state.update {
                 if (machine == null) it.copy(step = FleetStep.Machines, isLoading = false)
-                else it.copy(machine = machine, isLoading = false)
+                else it.copy(
+                    machine = machine,
+                    recentlyViewed = (listOf(machine) + it.recentlyViewed.filter { recent -> recent.id != machine.id }).take(3),
+                    isLoading = false,
+                )
             }
         }
+    }
+
+    private fun orderServiceKit() {
+        val reminder = _state.value.machine?.serviceReminder ?: return
+        viewModelScope.launch { getProduct(reminder.kitProductId)?.let { addToCart(it) } }
     }
 
     private fun openManuals() {
