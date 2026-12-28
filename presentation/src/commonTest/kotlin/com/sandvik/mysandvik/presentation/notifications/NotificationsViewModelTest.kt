@@ -76,4 +76,32 @@ class NotificationsViewModelTest {
         assertFalse(state.notifications.first().isRead)
         assertEquals(4, state.unreadCount)
     }
+
+    @Test
+    fun groupsNotificationsByDay() = runTest {
+        val viewModel = notificationsViewModel()
+        advanceUntilIdle()
+
+        val sections = viewModel.state.value.sections
+        assertEquals(
+            listOf(NotificationDay.Today, NotificationDay.Yesterday, NotificationDay.Earlier),
+            sections.map { it.day },
+        )
+        assertEquals(listOf(2, 2, 1), sections.map { it.items.size })
+    }
+
+    @Test
+    fun theUnreadFilterOnlyShowsUnreadAndEmptiesAsTheyAreRead() = runTest {
+        val viewModel = notificationsViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(NotificationsEvent.SetFilter(NotificationFilter.Unread))
+        advanceUntilIdle()
+        assertEquals(listOf(2, 1), viewModel.state.value.sections.map { it.items.size })
+        assertTrue(viewModel.state.value.sections.flatMap { it.items }.none { it.isRead })
+
+        viewModel.onEvent(NotificationsEvent.MarkAllRead)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.sections.isEmpty())
+    }
 }

@@ -1,6 +1,7 @@
 package com.sandvik.mysandvik.data.mock.notifications
 
 import com.sandvik.mysandvik.domain.notifications.Notification
+import com.sandvik.mysandvik.domain.notifications.NotificationKind
 import com.sandvik.mysandvik.domain.notifications.NotificationPublisher
 import com.sandvik.mysandvik.domain.notifications.NotificationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Seed content is invented: the Figma notification frames (N1, N1b) could not be read. */
 class InMemoryNotificationRepository : NotificationRepository, NotificationPublisher {
     private val items = MutableStateFlow(SEED)
     private var nextId = SEED.size + 1
@@ -30,11 +30,11 @@ class InMemoryNotificationRepository : NotificationRepository, NotificationPubli
 
     private companion object {
         val SEED = listOf(
-            Notification("n1", "Order 4500229871 shipped", "Your order has left the warehouse and is on its way.", 12, false),
-            Notification("n2", "Quote Request Q-2026-0412 updated", "Your quote request is awaiting approval.", 120, false),
-            Notification("n3", "Service due soon", "DB120 drill rig 14 is due for service in 7 days.", 1_440, false),
-            Notification("n4", "Price list updated", "The 2027 price list is now available for your account.", 4_320, true),
-            Notification("n5", "Welcome to My Sandvik", "Order parts, track your fleet and read manuals, even offline.", 7_200, true),
+            Notification("n1", "Order shipped", "Order 4500229871 is on its way. ETA 28 Nov 2026.", 120, false, NotificationKind.OrderShipped, "10:24"),
+            Notification("n2", "Quotation approved", "Q-2026-0412 (5 lines) is approved. Convert it to an order before 15 Dec.", 300, false, NotificationKind.Quotation, "08:10"),
+            Notification("n3", "Maintenance due soon", "SR123456 \u00b7 DB120: 1800 h service due in ~120 h. Kit BG01086468 recommended.", 1_500, false, NotificationKind.Maintenance, "16:45"),
+            Notification("n4", "New bulletin for DB120", "Technical bulletin TB-2026-118: hydraulic hose inspection interval updated.", 1_800, true, NotificationKind.Bulletin, "09:02"),
+            Notification("n5", "Order delivered", "Order 4500227650 was delivered to South Deep Gold Mine \u2014 Main store.", 14_400, true, NotificationKind.Delivered, "18 Nov"),
         )
     }
 }

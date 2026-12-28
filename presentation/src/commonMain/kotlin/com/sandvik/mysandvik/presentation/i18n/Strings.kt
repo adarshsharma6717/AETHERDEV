@@ -404,7 +404,25 @@ enum class Str(vararg translations: String) {
     TermsPrivacy("Terms & privacy"),
     DeleteAccount("Delete account"),
     NewCount("{0} new"),
-    AppVersion("My Sandvik {0} · Prototype");
+    AppVersion("My Sandvik {0} · Prototype"),
+    FilterAll("All"),
+    FilterUnread("Unread ({0})"),
+    FilterParts("Parts"),
+    FilterMachines("Machines"),
+    FilterDocuments("Documents"),
+    DayToday("Today"),
+    DayYesterday("Yesterday"),
+    DayEarlier("Earlier"),
+    EmailNotificationsHint("Email notifications can be managed in My Account →"),
+    RecentSearchesTitle("Recent searches"),
+    ClearRecent("Clear"),
+    ScanTitle("Scan a barcode or QR code"),
+    ScanSubtitle("Point your camera at a part label or machine plate"),
+    PopularInFleet("Popular in your fleet"),
+    PopularMaintenanceKits("Maintenance kits"),
+    PopularDrillBits("Drill bits"),
+    PopularFilters("Filters"),
+    PopularHoses("Hoses");
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size || translations.size == 1) {

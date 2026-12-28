@@ -248,7 +248,7 @@ fun MachinesScreen(state: FleetState, onEvent: (FleetEvent) -> Unit) {
 }
 
 @Composable
-private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = SandvikTheme.colors
     Box(
         Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(if (selected) colors.black else colors.white).clickable(onClick = onClick).padding(horizontal = 14.dp),

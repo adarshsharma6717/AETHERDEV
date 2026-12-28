@@ -106,4 +106,42 @@ class SearchViewModelTest {
 
         assertTrue(viewModel.state.value.showsEmptyState)
     }
+
+    @Test
+    fun startsWithRecentSearchesAndClearRemovesThem() {
+        val viewModel = world.searchViewModel()
+        assertEquals(
+            listOf("DB120 maintenance kit", "BG01086468", "SR123456", "Hydraulic filter 10 \u00b5m"),
+            viewModel.state.value.recentSearches,
+        )
+
+        viewModel.onEvent(SearchEvent.ClearRecent)
+
+        assertTrue(viewModel.state.value.recentSearches.isEmpty())
+    }
+
+    @Test
+    fun runningASearchRemembersItAtTheTopOfRecents() = runTest {
+        world.selectAccount(0)
+        val viewModel = world.searchViewModel()
+
+        search(viewModel, "drill")
+        viewModel.onEvent(SearchEvent.Submit)
+
+        assertEquals("drill", viewModel.state.value.recentSearches.first())
+        assertEquals(5, viewModel.state.value.recentSearches.size)
+    }
+
+    @Test
+    fun theTypeFilterNarrowsVisibleResults() = runTest {
+        world.selectAccount(0)
+        val viewModel = world.searchViewModel()
+        search(viewModel, "drill")
+
+        viewModel.onEvent(SearchEvent.SetFilter(SearchFilter.Machines))
+
+        val visible = viewModel.state.value.visibleResults
+        assertTrue(visible.machines.isNotEmpty())
+        assertTrue(visible.products.isEmpty() && visible.parts.isEmpty() && visible.manuals.isEmpty())
+    }
 }

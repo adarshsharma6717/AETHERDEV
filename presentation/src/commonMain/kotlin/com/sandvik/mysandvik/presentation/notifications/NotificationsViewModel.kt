@@ -14,16 +14,41 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class NotificationFilter { All, Unread }
+
+enum class NotificationDay { Today, Yesterday, Earlier }
+
+data class NotificationSection(val day: NotificationDay, val items: List<Notification>)
+
 data class NotificationsState(
     val notifications: List<Notification> = emptyList(),
     val language: Language = Language.English,
+    val filter: NotificationFilter = NotificationFilter.All,
 ) {
     val unreadCount: Int get() = notifications.count { !it.isRead }
+
+    val sections: List<NotificationSection>
+        get() = notifications
+            .filter { filter == NotificationFilter.All || !it.isRead }
+            .groupBy {
+                when {
+                    it.ageMinutes < MINUTES_PER_DAY -> NotificationDay.Today
+                    it.ageMinutes < 2 * MINUTES_PER_DAY -> NotificationDay.Yesterday
+                    else -> NotificationDay.Earlier
+                }
+            }
+            .map { (day, items) -> NotificationSection(day, items) }
+            .sortedBy { it.day }
+
+    private companion object {
+        const val MINUTES_PER_DAY = 1_440
+    }
 }
 
 sealed interface NotificationsEvent {
     data class MarkRead(val id: String) : NotificationsEvent
     data object MarkAllRead : NotificationsEvent
+    data class SetFilter(val filter: NotificationFilter) : NotificationsEvent
 }
 
 class NotificationsViewModel(
@@ -47,10 +72,15 @@ class NotificationsViewModel(
     }
 
     fun onEvent(event: NotificationsEvent) {
+        if (event is NotificationsEvent.SetFilter) {
+            _state.update { it.copy(filter = event.filter) }
+            return
+        }
         viewModelScope.launch {
             when (event) {
                 is NotificationsEvent.MarkRead -> markRead(event.id)
                 NotificationsEvent.MarkAllRead -> markAllRead()
+                is NotificationsEvent.SetFilter -> Unit
             }
         }
     }
