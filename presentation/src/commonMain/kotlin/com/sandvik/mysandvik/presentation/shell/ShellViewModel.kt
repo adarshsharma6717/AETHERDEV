@@ -71,7 +71,7 @@ class ShellViewModel(
 
     fun onEvent(event: ShellEvent) {
         when (event) {
-            is ShellEvent.TabSelected -> _state.update { it.copy(selectedTab = event.tab) }
+            is ShellEvent.TabSelected -> _state.update { it.copy(selectedTab = event.tab, notificationsOpen = false, cartOpen = false, searchOpen = false) }
             ShellEvent.OpenNotifications -> _state.update { it.copy(notificationsOpen = true) }
             ShellEvent.CloseNotifications -> _state.update { it.copy(notificationsOpen = false) }
             ShellEvent.OpenCart -> _state.update { it.copy(cartOpen = true) }

@@ -94,4 +94,18 @@ class ShellViewModelTest {
             AppTab.entries,
         )
     }
+
+    @Test
+    fun selectingATabClosesOpenOverlays() {
+        val viewModel = shellViewModel()
+        viewModel.onEvent(ShellEvent.OpenNotifications)
+        viewModel.onEvent(ShellEvent.OpenCart)
+        viewModel.onEvent(ShellEvent.OpenSearch)
+
+        viewModel.onEvent(ShellEvent.TabSelected(AppTab.More))
+
+        val state = viewModel.state.value
+        assertEquals(AppTab.More, state.selectedTab)
+        assertEquals(false, state.notificationsOpen || state.cartOpen || state.searchOpen)
+    }
 }

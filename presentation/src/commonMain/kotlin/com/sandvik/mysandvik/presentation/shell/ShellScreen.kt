@@ -98,6 +98,26 @@ fun ShellScreen(
                         },
                     )
                 }
+            if (state.notificationsOpen) {
+                NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
+            }
+            if (state.searchOpen) {
+                SearchScreen(
+                    onClose = { viewModel.onEvent(ShellEvent.CloseSearch) },
+                    onOpen = { target ->
+                        when (target) {
+                            is SearchTarget.Product -> shopViewModel.onEvent(ShopEvent.ShowProduct(target.id))
+                            is SearchTarget.Machine -> fleetViewModel.onEvent(FleetEvent.OpenMachine(target.id))
+                            is SearchTarget.Manual -> fleetViewModel.onEvent(FleetEvent.ShowManual(target.machineId, target.id))
+                            is SearchTarget.Part -> fleetViewModel.onEvent(FleetEvent.ShowPart(target.machineId, target.id))
+                        }
+                        viewModel.onEvent(ShellEvent.OpenSearchResult(target))
+                    },
+                )
+            }
+            if (state.cartOpen) {
+                CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
+            }
             }
             SandvikTabBar(
                 items = tabs.map { it.toTabBarItem(state.language) },
@@ -110,26 +130,6 @@ fun ShellScreen(
         BackHandler(enabled = state.notificationsOpen) { viewModel.onEvent(ShellEvent.CloseNotifications) }
         BackHandler(enabled = state.searchOpen) { viewModel.onEvent(ShellEvent.CloseSearch) }
         BackHandler(enabled = state.cartOpen) { viewModel.onEvent(ShellEvent.CloseCart) }
-        if (state.notificationsOpen) {
-            NotificationsScreen(onBack = { viewModel.onEvent(ShellEvent.CloseNotifications) })
-        }
-        if (state.searchOpen) {
-            SearchScreen(
-                onClose = { viewModel.onEvent(ShellEvent.CloseSearch) },
-                onOpen = { target ->
-                    when (target) {
-                        is SearchTarget.Product -> shopViewModel.onEvent(ShopEvent.ShowProduct(target.id))
-                        is SearchTarget.Machine -> fleetViewModel.onEvent(FleetEvent.OpenMachine(target.id))
-                        is SearchTarget.Manual -> fleetViewModel.onEvent(FleetEvent.ShowManual(target.machineId, target.id))
-                        is SearchTarget.Part -> fleetViewModel.onEvent(FleetEvent.ShowPart(target.machineId, target.id))
-                    }
-                    viewModel.onEvent(ShellEvent.OpenSearchResult(target))
-                },
-            )
-        }
-        if (state.cartOpen) {
-            CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
-        }
     }
     }
 }
