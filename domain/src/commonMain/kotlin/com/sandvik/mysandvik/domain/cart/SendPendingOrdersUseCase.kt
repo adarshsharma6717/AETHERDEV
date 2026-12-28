@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Sends every Pending Order in the order it was placed and tells the User. Stops at the first failure,
+ * Sends every Pending Order in the order it was placed and notifies the User of each. Stops at the first failure,
  * leaving the rest pending. Calls are serialised, so one instance must be shared by whoever triggers it.
  */
 class SendPendingOrdersUseCase(
@@ -19,30 +19,31 @@ class SendPendingOrdersUseCase(
 
     /** Returns how many Pending Orders were sent. */
     suspend operator fun invoke(): Int = lock.withLock {
-        val sent = mutableListOf<Order>()
+        var sent = 0
         while (true) {
             val order = pending.orders.value.firstOrNull() ?: break
             try {
-                sent += orders.place(order.accountId, order.lines)
+                val placed = orders.place(order.accountId, order.lines)
+                sent++
+                pending.remove(order.reference)
+                notifications.publish(
+                    title = "Pending order sent",
+                    message = "${order.reference} was sent as order ${placed.reference}.",
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 break
             }
-            pending.remove(order.reference)
         }
-        if (sent.isNotEmpty()) {
-            val count = sent.size
-            val noun = if (count == 1) "order was" else "orders were"
-            notifications.publish(
-                title = "Pending orders sent",
-                message = "$count pending $noun sent: ${sent.joinToString { it.reference }}.",
-            )
-        }
-        sent.size
+        sent
     }
 }
 
 class ObservePendingOrdersUseCase(private val pending: PendingOrderRepository) {
     operator fun invoke(): StateFlow<List<PendingOrder>> = pending.orders
+}
+
+class DeletePendingOrderUseCase(private val pending: PendingOrderRepository) {
+    suspend operator fun invoke(reference: String) = pending.remove(reference)
 }

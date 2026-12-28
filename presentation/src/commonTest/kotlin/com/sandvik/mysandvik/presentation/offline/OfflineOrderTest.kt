@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import com.sandvik.mysandvik.presentation.shell.ShellEvent
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -111,10 +112,45 @@ class OfflineOrderTest {
 
         assertTrue(more.state.value.pendingOrders.isEmpty())
         val notifications = world.notifications.notifications.value
-        assertEquals(before + 1, notifications.size)
-        assertEquals("Pending orders sent", notifications.first().title)
-        assertTrue(notifications.first().message.startsWith("2 pending orders were sent"))
-        assertEquals(false, notifications.first().isRead)
+        assertEquals(before + 2, notifications.size)
+        val published = notifications.take(2)
+        assertTrue(published.all { it.title == "Pending order sent" && !it.isRead })
+        assertTrue(published.all { Regex("P-\\d+ was sent as order \\d+\\.").containsMatchIn(it.message) })
+    }
+
+    @Test
+    fun reconnectingAnnouncesHowManyPendingOrdersWereSentUntilDismissed() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        val shell = world.shellViewModel()
+        advanceUntilIdle()
+        world.connectivity.setOnline(false)
+        placeOrder(shop, cart, "p1")
+
+        world.connectivity.setOnline(true)
+        advanceUntilIdle()
+        assertEquals(1, shell.state.value.sentPendingOrders)
+
+        shell.onEvent(ShellEvent.DismissBackOnline)
+        assertEquals(0, shell.state.value.sentPendingOrders)
+    }
+
+    @Test
+    fun aPendingOrderCanBeDeletedBeforeItIsSent() = runTest {
+        world.selectAccount(0)
+        val shop = world.shopViewModel()
+        val cart = world.cartViewModel()
+        val more = world.moreViewModel()
+        advanceUntilIdle()
+        world.connectivity.setOnline(false)
+        placeOrder(shop, cart, "p1")
+        val reference = more.state.value.pendingOrders.single().reference
+
+        more.onEvent(MoreEvent.DeletePendingOrder(reference))
+        advanceUntilIdle()
+
+        assertTrue(more.state.value.pendingOrders.isEmpty())
     }
 
     @Test

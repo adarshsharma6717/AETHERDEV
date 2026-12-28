@@ -22,6 +22,8 @@ data class ShellState(
     val cartOpen: Boolean = false,
     val searchOpen: Boolean = false,
     val isOnline: Boolean = true,
+    /** How many Pending Orders the last reconnect sent; shown as the back-online notice until dismissed. */
+    val sentPendingOrders: Int = 0,
 )
 
 sealed interface ShellEvent {
@@ -32,6 +34,7 @@ sealed interface ShellEvent {
     data object CloseCart : ShellEvent
     data object OpenSearch : ShellEvent
     data object CloseSearch : ShellEvent
+    data object DismissBackOnline : ShellEvent
     /** Closes search and brings the User to the tab that shows the result. */
     data class OpenSearchResult(val target: SearchTarget) : ShellEvent
 }
@@ -51,7 +54,14 @@ class ShellViewModel(
         viewModelScope.launch {
             observeConnectivity().collect { online ->
                 _state.update { it.copy(isOnline = online) }
-                if (online) viewModelScope.launch { sendPendingOrders() }
+                if (online) {
+                    viewModelScope.launch {
+                        val sent = sendPendingOrders()
+                        if (sent > 0) _state.update { it.copy(sentPendingOrders = sent) }
+                    }
+                } else {
+                    _state.update { it.copy(sentPendingOrders = 0) }
+                }
             }
         }
         viewModelScope.launch {
@@ -67,6 +77,7 @@ class ShellViewModel(
             ShellEvent.OpenCart -> _state.update { it.copy(cartOpen = true) }
             ShellEvent.CloseCart -> _state.update { it.copy(cartOpen = false) }
             ShellEvent.OpenSearch -> _state.update { it.copy(searchOpen = true) }
+            ShellEvent.DismissBackOnline -> _state.update { it.copy(sentPendingOrders = 0) }
             ShellEvent.CloseSearch -> _state.update { it.copy(searchOpen = false) }
             is ShellEvent.OpenSearchResult -> _state.update {
                 it.copy(searchOpen = false, selectedTab = if (event.target is SearchTarget.Product) AppTab.Shop else AppTab.Fleet)

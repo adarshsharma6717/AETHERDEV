@@ -7,6 +7,7 @@ import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.auth.ObserveCurrentUserUseCase
 import com.sandvik.mysandvik.domain.auth.User
 import com.sandvik.mysandvik.domain.cart.PendingOrder
+import com.sandvik.mysandvik.domain.cart.DeletePendingOrderUseCase
 import com.sandvik.mysandvik.domain.cart.ObservePendingOrdersUseCase
 import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
 import com.sandvik.mysandvik.domain.connectivity.SetConnectivityUseCase
@@ -40,6 +41,7 @@ sealed interface MoreEvent {
     data object OpenPendingOrders : MoreEvent
     data object Back : MoreEvent
     data class SetOnline(val online: Boolean) : MoreEvent
+    data class DeletePendingOrder(val reference: String) : MoreEvent
     data class SetFaceId(val enabled: Boolean) : MoreEvent
     data class SetPush(val enabled: Boolean) : MoreEvent
 }
@@ -50,6 +52,7 @@ class MoreViewModel(
     observeConnectivity: ObserveConnectivityUseCase,
     observePendingOrders: ObservePendingOrdersUseCase,
     observeNotifications: ObserveNotificationsUseCase,
+    private val deletePendingOrder: DeletePendingOrderUseCase,
     private val setConnectivity: SetConnectivityUseCase,
     observeLanguage: ObserveLanguageUseCase,
 ) : ViewModel() {
@@ -82,6 +85,7 @@ class MoreViewModel(
             MoreEvent.OpenPendingOrders -> _state.update { it.copy(step = MoreStep.PendingOrders) }
             MoreEvent.Back -> _state.update { it.copy(step = MoreStep.Menu) }
             is MoreEvent.SetOnline -> setConnectivity(event.online)
+            is MoreEvent.DeletePendingOrder -> viewModelScope.launch { deletePendingOrder(event.reference) }
             is MoreEvent.SetFaceId -> _state.update { it.copy(faceIdEnabled = event.enabled) }
             is MoreEvent.SetPush -> _state.update { it.copy(pushEnabled = event.enabled) }
         }

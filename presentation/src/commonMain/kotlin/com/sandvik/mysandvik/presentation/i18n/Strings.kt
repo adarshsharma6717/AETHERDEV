@@ -422,7 +422,27 @@ enum class Str(vararg translations: String) {
     PopularMaintenanceKits("Maintenance kits"),
     PopularDrillBits("Drill bits"),
     PopularFilters("Filters"),
-    PopularHoses("Hoses");
+    PopularHoses("Hoses"),
+    OfflineTitle("You're offline"),
+    OfflineNotice("Showing data from {0}. Orders are saved and sent later."),
+    OfflineRetry("Retry"),
+    OfflineAvailableTitle("Available while offline"),
+    OfflineAvailableManuals("Downloaded manuals and spare parts catalogue"),
+    OfflineAvailableFleet("Machines and fleet data (as of {0})"),
+    OfflineAvailableOrders("Cart and orders — sent automatically when online"),
+    OnlineOnly("Online only"),
+    FleetOfflineFooter("Sections marked “Online only” will be available when you reconnect."),
+    BackOnlineTitle("You're back online."),
+    BackOnlineSent("{0} pending orders were sent."),
+    BackOnlineView("View"),
+    PendingWaitingSection("WAITING TO SEND ({0})"),
+    PendingSavedOnDevice("Saved on this device · {0} lines"),
+    PendingEstimate("Est. {0}"),
+    PendingEdit("Edit"),
+    PendingDelete("Delete"),
+    PendingExplanation("Pending orders are sent to Sandvik automatically when you're back online. Prices and availability are confirmed then."),
+    PendingSendNow("Send now"),
+    PendingSendNowHint("Available when you're back online");
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size || translations.size == 1) {

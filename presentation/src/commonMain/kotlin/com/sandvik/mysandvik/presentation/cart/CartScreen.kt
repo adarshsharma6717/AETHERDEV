@@ -1,5 +1,6 @@
 package com.sandvik.mysandvik.presentation.cart
 
+import com.sandvik.mysandvik.presentation.shell.OfflineNotice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,6 +57,7 @@ fun CartContent(state: CartState, onEvent: (CartEvent) -> Unit, onClose: () -> U
         when (state.step) {
             CartStep.Cart -> {
                 Header(language.text(Str.CartTitle), onBack = onClose)
+                OfflineNotice(Modifier.padding(bottom = 8.dp))
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     SandvikSegmentedControl(
                         options = listOf(

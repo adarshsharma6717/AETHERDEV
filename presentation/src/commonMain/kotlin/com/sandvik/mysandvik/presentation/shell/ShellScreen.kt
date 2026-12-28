@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -62,6 +63,14 @@ fun ShellScreen(
     val state by viewModel.state.collectAsState()
     val homeState by homeViewModel.state.collectAsState()
     val tabs = AppTab.entries
+    val connectivity = Connectivity(
+        isOnline = state.isOnline,
+        language = state.language,
+        sentPendingOrders = state.sentPendingOrders,
+        onViewSent = { viewModel.onEvent(ShellEvent.OpenNotifications) },
+        onDismissSent = { viewModel.onEvent(ShellEvent.DismissBackOnline) },
+    )
+    CompositionLocalProvider(LocalConnectivity provides connectivity) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(SandvikTheme.colors.background)) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -121,21 +130,6 @@ fun ShellScreen(
         if (state.cartOpen) {
             CartScreen(onClose = { viewModel.onEvent(ShellEvent.CloseCart) })
         }
-        if (!state.isOnline) OfflineBanner(state.language, Modifier.align(Alignment.TopCenter))
     }
-}
-
-/** Drawn over the screens' status-bar gap so it neither shifts them nor hides behind overlays. */
-@Composable
-private fun OfflineBanner(language: Language, modifier: Modifier = Modifier) {
-    val colors = SandvikTheme.colors
-    Box(
-        modifier.fillMaxWidth().background(colors.darkSurface).padding(start = 16.dp, end = 16.dp, top = 36.dp, bottom = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            language.text(Str.OfflineBanner),
-            style = SandvikTheme.typography.footnoteStrong.copy(color = colors.white, textAlign = TextAlign.Center),
-        )
     }
 }

@@ -1,5 +1,9 @@
 package com.sandvik.mysandvik.presentation.fleet
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import com.sandvik.mysandvik.presentation.shell.LocalConnectivity
+import com.sandvik.mysandvik.presentation.shell.OfflineNotice
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,12 +74,15 @@ private fun statusColor(status: MachineStatus): Color = when (status) {
 @Composable
 internal fun CenteredHeader(title: String, onBack: () -> Unit) {
     val colors = SandvikTheme.colors
-    Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 58.dp, bottom = 12.dp).height(40.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(colors.white).clickable(onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) { SandvikIconImage(SandvikIcon.ChevronLeft, colors.black, size = 22.dp) }
-        BasicText(title, style = SandvikTheme.typography.bodyStrong.copy(color = colors.black))
+    Column {
+        Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 58.dp, bottom = 12.dp).height(40.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(colors.white).clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) { SandvikIconImage(SandvikIcon.ChevronLeft, colors.black, size = 22.dp) }
+            BasicText(title, style = SandvikTheme.typography.bodyStrong.copy(color = colors.black))
+        }
+        OfflineNotice(Modifier.padding(bottom = 12.dp))
     }
 }
 
@@ -85,6 +92,7 @@ fun FleetHub(state: FleetState, onEvent: (FleetEvent) -> Unit) {
     val type = SandvikTheme.typography
     val language = state.language
     val summary = state.summary
+    val online = LocalConnectivity.current.isOnline
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 58.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicText(language.text(Str.TabFleet), style = type.heading.copy(color = colors.black, fontSize = 34.sp), modifier = Modifier.weight(1f))
@@ -92,6 +100,7 @@ fun FleetHub(state: FleetState, onEvent: (FleetEvent) -> Unit) {
                 SandvikIconImage(SandvikIcon.Search, colors.black, size = 20.dp)
             }
         }
+        if (!online) OfflineNotice(Modifier.padding(bottom = 12.dp), horizontalPadding = 0.dp)
         if (summary != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusCard(MachineStatus.Active, summary.activePercent, summary.activeCount, language, Modifier.weight(1f))
@@ -101,14 +110,22 @@ fun FleetHub(state: FleetState, onEvent: (FleetEvent) -> Unit) {
         }
         // Only Machines and Electronic manuals open anything; the other entries are shown as designed.
         Column(Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white)) {
-            MenuRow(SandvikIcon.Fleet, language.text(Str.MachinesTitle), summary?.totalCount?.let { formatCount(it) }.orEmpty()) { onEvent(FleetEvent.OpenMachines) }
-            MenuRow(SandvikIcon.Book, language.text(Str.FleetElectronicManuals), "") { onEvent(FleetEvent.OpenElectronicManuals) }
+            val onlineOnly = language.text(Str.OnlineOnly)
+            MenuRow(SandvikIcon.Fleet, language.text(Str.MachinesTitle), if (online) summary?.totalCount?.let { formatCount(it) }.orEmpty() else "Offline") { onEvent(FleetEvent.OpenMachines) }
+            MenuRow(SandvikIcon.Book, language.text(Str.FleetElectronicManuals), if (online) "" else "Downloaded only") { onEvent(FleetEvent.OpenElectronicManuals) }
             MenuRow(SandvikIcon.Download, language.text(Str.FleetDownloadedManuals), language.text(Str.FleetOfflineCount, "2"))
-            MenuRow(SandvikIcon.Calendar, language.text(Str.FleetKitCalendar), "")
-            MenuRow(SandvikIcon.File, language.text(Str.FleetDocuments), "")
-            MenuRow(SandvikIcon.Pin, language.text(Str.FleetLocation), "")
-            MenuRow(SandvikIcon.Package, language.text(Str.FleetMachineOrders), "")
-            MenuRow(SandvikIcon.Kit, language.text(Str.FleetModels3d), language.text(Str.FleetPreview))
+            MenuRow(SandvikIcon.Calendar, language.text(Str.FleetKitCalendar), if (online) "" else "Offline")
+            MenuRow(SandvikIcon.File, language.text(Str.FleetDocuments), if (online) "" else onlineOnly)
+            MenuRow(SandvikIcon.Pin, language.text(Str.FleetLocation), if (online) "" else onlineOnly)
+            MenuRow(SandvikIcon.Package, language.text(Str.FleetMachineOrders), if (online) "" else onlineOnly)
+            MenuRow(SandvikIcon.Kit, language.text(Str.FleetModels3d), if (online) language.text(Str.FleetPreview) else onlineOnly)
+        }
+        if (!online) {
+            BasicText(
+                language.text(Str.FleetOfflineFooter),
+                style = type.footnote.copy(color = colors.textSecondary),
+                modifier = Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp),
+            )
         }
         if (state.recentlyViewed.isNotEmpty()) {
             BasicText(

@@ -1,5 +1,9 @@
 package com.sandvik.mysandvik.presentation.home
 
+import com.sandvik.mysandvik.presentation.shell.LastSyncedAt
+import com.sandvik.mysandvik.presentation.shell.LocalConnectivity
+import com.sandvik.mysandvik.presentation.shell.BackOnlineNotice
+import com.sandvik.mysandvik.presentation.shell.OfflineNotice
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,8 +52,11 @@ fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotificatio
     val colors = SandvikTheme.colors
     val language = state.language
     val summary = state.summary
+    val online = LocalConnectivity.current.isOnline
     Column(Modifier.fillMaxSize().background(colors.background)) {
         HomeHeader(state, onEvent, onOpenNotifications, onOpenCart)
+        OfflineNotice()
+        BackOnlineNotice()
         if (summary != null) {
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 20.dp),
@@ -58,9 +65,10 @@ fun HomeScreen(state: HomeState, onEvent: (HomeEvent) -> Unit, onOpenNotificatio
                 Greeting(summary, language)
                 SearchEntry(language, onOpenSearch)
                 QuickActions(language)
+                if (!online) OfflineAvailableCard(language)
                 FleetOverviewCard(summary, language)
                 RecentOrdersCard(summary, language)
-                PromotionCard(summary, language)
+                if (online) PromotionCard(summary, language)
             }
         }
     }
@@ -212,6 +220,28 @@ private fun CardHeader(title: String, action: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         BasicText(title, style = SandvikTheme.typography.heading.copy(color = colors.black), modifier = Modifier.weight(1f))
         BasicText(action, style = SandvikTheme.typography.body.copy(color = colors.blue))
+    }
+}
+
+@Composable
+private fun OfflineAvailableCard(language: Language) {
+    val colors = SandvikTheme.colors
+    val type = SandvikTheme.typography
+    Column(
+        Modifier.fillMaxWidth().background(colors.white, RoundedCornerShape(16.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        BasicText(language.text(Str.OfflineAvailableTitle), style = type.bodyStrong.copy(color = colors.black))
+        listOf(
+            language.text(Str.OfflineAvailableManuals),
+            language.text(Str.OfflineAvailableFleet, LastSyncedAt),
+            language.text(Str.OfflineAvailableOrders),
+        ).forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                SandvikIconImage(SandvikIcon.Check, colors.green, size = 18.dp)
+                BasicText(line, style = type.footnote.copy(color = colors.textSecondary))
+            }
+        }
     }
 }
 

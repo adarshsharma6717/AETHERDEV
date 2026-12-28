@@ -9,6 +9,7 @@ import com.sandvik.mysandvik.domain.auth.SignOutUseCase
 import com.sandvik.mysandvik.domain.cart.AddPartToCartUseCase
 import com.sandvik.mysandvik.domain.cart.AddToCartUseCase
 import com.sandvik.mysandvik.domain.cart.ObserveCartUseCase
+import com.sandvik.mysandvik.domain.cart.DeletePendingOrderUseCase
 import com.sandvik.mysandvik.domain.cart.ObservePendingOrdersUseCase
 import com.sandvik.mysandvik.domain.cart.PlaceOrderUseCase
 import com.sandvik.mysandvik.domain.cart.SendPendingOrdersUseCase
@@ -85,6 +86,7 @@ val presentationModule = module {
     factoryOf(::ObserveConnectivityUseCase)
     factoryOf(::SetConnectivityUseCase)
     factoryOf(::ObservePendingOrdersUseCase)
+    factoryOf(::DeletePendingOrderUseCase)
     // One instance, so sending Pending Orders is serialised.
     singleOf(::SendPendingOrdersUseCase)
     factoryOf(::SearchUseCase)

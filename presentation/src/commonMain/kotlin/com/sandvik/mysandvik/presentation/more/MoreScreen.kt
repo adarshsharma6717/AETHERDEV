@@ -1,5 +1,9 @@
 package com.sandvik.mysandvik.presentation.more
 
+import com.sandvik.mysandvik.designsystem.components.SandvikButton
+import com.sandvik.mysandvik.designsystem.components.PillStatus
+import com.sandvik.mysandvik.designsystem.components.StatusPill
+import com.sandvik.mysandvik.presentation.shell.OfflineNotice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +82,7 @@ fun MoreContent(
             }
             MoreStep.PendingOrders -> {
                 CenteredHeader(language.text(Str.PendingOrdersTitle)) { onEvent(MoreEvent.Back) }
-                PendingOrders(state)
+                PendingOrders(state, onEvent)
             }
         }
     }
@@ -122,6 +126,16 @@ private fun Menu(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BasicText(language.text(Str.TabMore), style = type.heading.copy(color = colors.black), modifier = Modifier.padding(bottom = 4.dp))
+        if (!state.isOnline) {
+            OfflineNotice(horizontalPadding = 0.dp)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                BasicText("Signed in · works offline until 10 Dec 2026", style = type.bodyStrong.copy(color = colors.black))
+                BasicText("Your session stays valid without a connection. Connect before it expires to stay signed in.", style = type.footnote.copy(color = colors.textSecondary))
+            }
+        }
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white)
                 .clickable { onEvent(MoreEvent.OpenMyAccount) }.padding(16.dp),
@@ -137,7 +151,7 @@ private fun Menu(
             SandvikIconImage(SandvikIcon.ChevronRight, colors.textTertiary, size = 20.dp)
         }
         Card {
-            MenuRow(SandvikIcon.Switch, language.text(Str.SwitchAccount), detail = state.account?.name.orEmpty().substringBeforeLast(" Gold Mine").substringBeforeLast(" Operations"), onClick = onSwitchAccount)
+            MenuRow(SandvikIcon.Switch, language.text(Str.SwitchAccount), detail = if (state.isOnline) state.account?.name.orEmpty().substringBeforeLast(" Gold Mine").substringBeforeLast(" Operations") else language.text(Str.OnlineOnly), onClick = onSwitchAccount)
             Divider()
             MenuRow(SandvikIcon.Globe, language.text(Str.LanguageTitle), detail = state.language.nativeName, onClick = onOpenLanguage)
             Divider()
@@ -166,7 +180,10 @@ private fun Menu(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SandvikIconImage(SandvikIcon.Logout, colors.red, size = 22.dp)
-            BasicText(language.text(Str.SignOutAction), style = type.bodyStrong.copy(color = colors.red))
+            Column {
+                BasicText(language.text(Str.SignOutAction), style = type.bodyStrong.copy(color = colors.red))
+                if (!state.isOnline) BasicText("Unavailable offline — signing in again needs a connection", style = type.footnote.copy(color = colors.textSecondary))
+            }
         }
         BasicText(
             language.text(Str.AppVersion, "1.0"),
@@ -279,7 +296,7 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun PendingOrders(state: MoreState) {
+private fun PendingOrders(state: MoreState, onEvent: (MoreEvent) -> Unit) {
     val language = state.language
     val colors = SandvikTheme.colors
     val type = SandvikTheme.typography
@@ -289,18 +306,52 @@ private fun PendingOrders(state: MoreState) {
     ) {
         if (state.pendingOrders.isEmpty()) {
             BasicText(language.text(Str.NoPendingOrders), style = type.body.copy(color = colors.textSecondary))
+        } else {
+            BasicText(
+                language.text(Str.PendingWaitingSection, state.pendingOrders.size.toString()),
+                style = type.footnoteStrong.copy(color = colors.textSecondary),
+            )
         }
         state.pendingOrders.forEach { order ->
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.white).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                BasicText(order.reference, style = type.bodyStrong.copy(color = colors.black))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(order.reference, style = type.bodyStrong.copy(color = colors.black), modifier = Modifier.weight(1f))
+                    StatusPill(PillStatus.OnOrder, label = language.text(Str.Pending))
+                }
                 BasicText(
-                    "${language.text(Str.LinesCount, order.lines.sumOf { it.quantity }.toString())} · ${formatMoney(order.totalMinor, order.currency)}",
+                    language.text(Str.PendingSavedOnDevice, order.lines.sumOf { it.quantity }.toString()),
                     style = type.footnote.copy(color = colors.textSecondary),
                 )
-                BasicText(language.text(Str.WaitingToSend), style = type.footnoteStrong.copy(color = colors.sand))
+                BasicText(
+                    language.text(Str.PendingEstimate, formatMoney(order.totalMinor, order.currency)),
+                    style = type.bodyStrong.copy(color = colors.black),
+                )
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    BasicText(language.text(Str.PendingEdit), style = type.footnoteStrong.copy(color = colors.blue))
+                    BasicText(
+                        language.text(Str.PendingDelete),
+                        style = type.footnoteStrong.copy(color = colors.red),
+                        modifier = Modifier.clickable { onEvent(MoreEvent.DeletePendingOrder(order.reference)) },
+                    )
+                }
+            }
+        }
+        if (state.pendingOrders.isNotEmpty()) {
+            BasicText(language.text(Str.PendingExplanation), style = type.footnote.copy(color = colors.textSecondary))
+            if (state.isOnline) {
+                SandvikButton(language.text(Str.PendingSendNow), onClick = {})
+            } else {
+                Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(colors.border), contentAlignment = Alignment.Center) {
+                    BasicText(language.text(Str.PendingSendNow), style = type.bodyStrong.copy(color = colors.textTertiary))
+                }
+                BasicText(
+                    language.text(Str.PendingSendNowHint),
+                    style = type.footnote.copy(color = colors.textTertiary, textAlign = TextAlign.Center),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

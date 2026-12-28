@@ -17,7 +17,7 @@ class InMemoryPendingOrderRepository : PendingOrderRepository {
 
     override suspend fun save(accountId: String, lines: List<CartLine>): PendingOrder {
         val order = PendingOrder(
-            reference = "PO-${nextNumber++.toString().padStart(4, '0')}",
+            reference = "P-${nextNumber++.toString().padStart(4, '0')}",
             accountId = accountId,
             lines = lines,
             totalMinor = lines.sumOf { it.totalMinor },
