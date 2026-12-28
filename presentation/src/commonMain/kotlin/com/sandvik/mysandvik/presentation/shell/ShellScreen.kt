@@ -81,6 +81,8 @@ fun ShellScreen(
                     AppTab.Fleet -> FleetScreen(fleetViewModel)
                     AppTab.More -> MoreScreen(
                         onOpenLanguage = { homeViewModel.onEvent(HomeEvent.OpenLanguageSheet) },
+                        onSwitchAccount = { homeViewModel.onEvent(HomeEvent.OpenAccountSheet) },
+                        onOpenNotifications = { viewModel.onEvent(ShellEvent.OpenNotifications) },
                         onSignOut = {
                             viewModel.onEvent(ShellEvent.TabSelected(AppTab.Home))
                             onSignOut()

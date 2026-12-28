@@ -14,6 +14,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MoreViewModelTest {
@@ -64,6 +65,32 @@ class MoreViewModelTest {
         viewModel.onEvent(MoreEvent.SetOnline(true))
         advanceUntilIdle()
         assertEquals(true, viewModel.state.value.isOnline)
+    }
+
+    @Test
+    fun theMenuCountsUnreadNotifications() = runTest {
+        val viewModel = world.moreViewModel()
+        advanceUntilIdle()
+        val unread = world.notifications.notifications.value.count { !it.isRead }
+        assertEquals(unread, viewModel.state.value.unreadNotifications)
+        assertTrue(unread > 0)
+
+        world.notifications.markAllRead()
+        advanceUntilIdle()
+        assertEquals(0, viewModel.state.value.unreadNotifications)
+    }
+
+    @Test
+    fun faceIdAndPushNotificationsStartOnAndCanBeSwitchedOff() {
+        val viewModel = world.moreViewModel()
+        assertEquals(true, viewModel.state.value.faceIdEnabled)
+        assertEquals(true, viewModel.state.value.pushEnabled)
+
+        viewModel.onEvent(MoreEvent.SetFaceId(false))
+        viewModel.onEvent(MoreEvent.SetPush(false))
+
+        assertEquals(false, viewModel.state.value.faceIdEnabled)
+        assertEquals(false, viewModel.state.value.pushEnabled)
     }
 
     @Test

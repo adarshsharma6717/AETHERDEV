@@ -9,6 +9,7 @@ import com.sandvik.mysandvik.data.mock.fleet.InMemoryFleetRepository
 import com.sandvik.mysandvik.data.mock.notifications.InMemoryNotificationRepository
 import com.sandvik.mysandvik.domain.auth.ObserveCurrentUserUseCase
 import com.sandvik.mysandvik.domain.cart.ObservePendingOrdersUseCase
+import com.sandvik.mysandvik.domain.notifications.ObserveNotificationsUseCase
 import com.sandvik.mysandvik.domain.cart.SendPendingOrdersUseCase
 import com.sandvik.mysandvik.domain.account.ObserveCurrentAccountUseCase
 import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
@@ -79,6 +80,7 @@ class CartWorld {
         observeAccount = ObserveCurrentAccountUseCase(accounts),
         observeConnectivity = ObserveConnectivityUseCase(connectivity),
         observePendingOrders = ObservePendingOrdersUseCase(pendingOrders),
+        observeNotifications = ObserveNotificationsUseCase(notifications),
         setConnectivity = SetConnectivityUseCase(connectivity),
         observeLanguage = ObserveLanguageUseCase(languages),
     )

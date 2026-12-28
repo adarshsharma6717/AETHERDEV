@@ -388,7 +388,23 @@ enum class Str(vararg translations: String) {
     ViewerSaved("Saved"),
     ViewerSave("Save"),
     ViewerShare("Share"),
-    IpcItemNo("Item no. {0}");
+    IpcItemNo("Item no. {0}"),
+    HelpFaq("Help & FAQ"),
+    ContactSupport("Contact support"),
+    EditProfile("Edit profile"),
+    PersonalInformation("Personal information"),
+    PhoneLabel("Phone"),
+    CompanyLabel("Company"),
+    CustomerNoLabel("Customer no."),
+    FaceIdSignIn("Sign in with Face ID"),
+    PushNotifications("Push notifications"),
+    OfflineData("Offline data"),
+    OfflineDataSynced("Synced 5 min ago"),
+    PrivacyTitle("Privacy"),
+    TermsPrivacy("Terms & privacy"),
+    DeleteAccount("Delete account"),
+    NewCount("{0} new"),
+    AppVersion("My Sandvik {0} · Prototype");
 
     private val byLanguage: Map<Language, String> = run {
         require(translations.size == Language.entries.size || translations.size == 1) {

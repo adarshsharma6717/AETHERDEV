@@ -12,6 +12,7 @@ import com.sandvik.mysandvik.domain.connectivity.ObserveConnectivityUseCase
 import com.sandvik.mysandvik.domain.connectivity.SetConnectivityUseCase
 import com.sandvik.mysandvik.domain.language.Language
 import com.sandvik.mysandvik.domain.language.ObserveLanguageUseCase
+import com.sandvik.mysandvik.domain.notifications.ObserveNotificationsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,10 @@ data class MoreState(
     val account: Account? = null,
     val isOnline: Boolean = true,
     val pendingOrders: List<PendingOrder> = emptyList(),
+    val unreadNotifications: Int = 0,
+    // The two switches are UI-only for now: nothing in the domain reads them.
+    val faceIdEnabled: Boolean = true,
+    val pushEnabled: Boolean = true,
     val language: Language = Language.English,
 )
 
@@ -35,6 +40,8 @@ sealed interface MoreEvent {
     data object OpenPendingOrders : MoreEvent
     data object Back : MoreEvent
     data class SetOnline(val online: Boolean) : MoreEvent
+    data class SetFaceId(val enabled: Boolean) : MoreEvent
+    data class SetPush(val enabled: Boolean) : MoreEvent
 }
 
 class MoreViewModel(
@@ -42,6 +49,7 @@ class MoreViewModel(
     observeAccount: ObserveCurrentAccountUseCase,
     observeConnectivity: ObserveConnectivityUseCase,
     observePendingOrders: ObservePendingOrdersUseCase,
+    observeNotifications: ObserveNotificationsUseCase,
     private val setConnectivity: SetConnectivityUseCase,
     observeLanguage: ObserveLanguageUseCase,
 ) : ViewModel() {
@@ -51,6 +59,7 @@ class MoreViewModel(
             account = observeAccount().value,
             isOnline = observeConnectivity().value,
             pendingOrders = observePendingOrders().value,
+            unreadNotifications = observeNotifications().value.count { !it.isRead },
             language = observeLanguage().value,
         ),
     )
@@ -61,6 +70,9 @@ class MoreViewModel(
         viewModelScope.launch { observeAccount().collect { account -> _state.update { it.copy(account = account) } } }
         viewModelScope.launch { observeConnectivity().collect { online -> _state.update { it.copy(isOnline = online) } } }
         viewModelScope.launch { observePendingOrders().collect { orders -> _state.update { it.copy(pendingOrders = orders) } } }
+        viewModelScope.launch {
+            observeNotifications().collect { list -> _state.update { it.copy(unreadNotifications = list.count { n -> !n.isRead }) } }
+        }
         viewModelScope.launch { observeLanguage().collect { language -> _state.update { it.copy(language = language) } } }
     }
 
@@ -70,6 +82,8 @@ class MoreViewModel(
             MoreEvent.OpenPendingOrders -> _state.update { it.copy(step = MoreStep.PendingOrders) }
             MoreEvent.Back -> _state.update { it.copy(step = MoreStep.Menu) }
             is MoreEvent.SetOnline -> setConnectivity(event.online)
+            is MoreEvent.SetFaceId -> _state.update { it.copy(faceIdEnabled = event.enabled) }
+            is MoreEvent.SetPush -> _state.update { it.copy(pushEnabled = event.enabled) }
         }
     }
 }

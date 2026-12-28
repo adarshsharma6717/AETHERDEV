@@ -28,7 +28,13 @@ class FakeAuthProvider(private val latencyMillis: Long = 800) : AuthProvider {
     override suspend fun signOut() = Unit
 
     private fun userFor(email: String) =
-        User(id = email, email = email, name = email.substringBefore('@').split('.').joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } })
+        User(
+            id = email,
+            email = email,
+            name = email.substringBefore('@').split('.').joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } },
+            jobTitle = "Maintenance planner",
+            phone = "+27 82 555 0142",
+        )
 
     companion object {
         const val REJECTED_PASSWORD = "wrong"
