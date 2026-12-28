@@ -175,7 +175,7 @@ class FleetViewModel(
                 FleetStep.ManualViewer -> it.copy(step = FleetStep.Manuals, manualContent = null, isLoading = false)
                 FleetStep.Manuals -> it.copy(step = FleetStep.MachineDetail, manuals = emptyList(), isLoading = false)
                 FleetStep.MachineDetail -> it.copy(step = FleetStep.Machines, machine = null, isLoading = false)
-                FleetStep.Machines -> it.copy(step = FleetStep.Hub)
+                FleetStep.Machines -> it.copy(step = FleetStep.Hub, query = "", statusFilter = null)
                 FleetStep.ElectronicManuals -> it.copy(step = FleetStep.Hub, manualGroups = emptyList(), downloadedOnly = false, manualQuery = "", isLoading = false)
                 FleetStep.Hub -> it
             }

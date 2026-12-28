@@ -57,7 +57,7 @@ class ShellViewModel(
                 if (online) {
                     viewModelScope.launch {
                         val sent = sendPendingOrders()
-                        if (sent > 0) _state.update { it.copy(sentPendingOrders = sent) }
+                        if (sent > 0) _state.update { if (it.isOnline) it.copy(sentPendingOrders = it.sentPendingOrders + sent) else it }
                     }
                 } else {
                     _state.update { it.copy(sentPendingOrders = 0) }

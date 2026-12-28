@@ -42,3 +42,18 @@ Walked sign-in (Welcome, Face ID, Select account), Home, language and account sh
 - Manuals (F3/F4): no downloaded banner, filter chips, file sizes or download/Offline status.
 - My account (M2): no avatar, phone, company, customer number or settings toggles; the name is shown as "Anna berg" (casing bug).
 - Offline Home (O1): the banner is a one-line text with no Retry, and the quick tiles are not the offline variants.
+
+## Fidelity pass status (commits ed93fdf to HEAD)
+
+Rebuilt to match Figma and checked on the Android emulator: Cart, Checkout, Order placed, Shop, My fleet hub, Machines, Machine detail, Manuals, Electronic manuals, viewer, IPC, More, My account, Notifications, Search (S1), and the offline variants of Home, My fleet, More and Pending orders. The tab bar now stays visible under overlays, and selecting a tab closes them. The "Anna berg" casing bug is fixed.
+
+Remaining differences:
+
+- Inert controls: Quick add, Change address, Track order, Saved carts, Shop chips and promotion, hub rows other than Machines and Electronic manuals, machine tiles other than Manuals, viewer Contents/Search/Share, IPC zoom, More items that do not navigate, the Search scan card, offline Retry, Pending order Edit.
+- UI-only state (not in the domain): PO number, delivery date and comment on the Cart, manual download state, Face ID and Push toggles, Recently viewed, Recommended, Recent searches.
+- Cart summary lacks the date title and weight row; the IPC drawing is a placeholder; the search field lacks the blue border and scan icon.
+- Offline variants not built: Home tile detail lines, Cart offline wording and "Save order" button, Order saved offline (O4), Electronic manuals "Offline" pills (O9), Machines cached-data line (O10), Machine detail service card (O11).
+- Back from a Manual opened via Electronic manuals goes to the machine's Manuals list, not back to Electronic manuals.
+- New strings are English only.
+- Not compared against Figma images (image API rate-limited): S2, N1b and all offline frames. These were checked against the node text and layout only.
+- iOS and macOS Desktop were not re-walked after this pass. Desktop tests pass.
