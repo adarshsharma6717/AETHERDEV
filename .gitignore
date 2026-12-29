@@ -39,3 +39,6 @@ hs_err_pid*
 iosApp/UITestTmp/
 iosApp/project-uitest.yml
 iosApp/iosAppUI.xcodeproj/
+
+# Local agent scratch space (issues/specs)
+.scratch/
