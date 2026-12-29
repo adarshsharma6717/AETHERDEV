@@ -8,3 +8,34 @@ local.properties
 iosApp/iosApp.xcodeproj/
 iosApp/build/
 xcuserdata/
+
+# Build outputs and packaged artifacts
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.app
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Xcode
+DerivedData/
+*.xcuserstate
+*.xcresult
+
+# Editors and OS
+.vscode/
+.fleet/
+*.swp
+Thumbs.db
+
+# Logs and dumps
+*.log
+*.hprof
+hs_err_pid*
+
+# Temporary screenshot-capture tooling
+iosApp/UITestTmp/
+iosApp/project-uitest.yml
+iosApp/iosAppUI.xcodeproj/
